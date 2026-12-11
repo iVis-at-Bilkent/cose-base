@@ -18,7 +18,6 @@ return /******/ (() => { // webpackBootstrap
 
 
 var coseBase = {};
-
 coseBase.layoutBase = __webpack_require__(730);
 coseBase.CoSEConstants = __webpack_require__(806);
 coseBase.CoSEEdge = __webpack_require__(767);
@@ -27,7 +26,6 @@ coseBase.CoSEGraphManager = __webpack_require__(578);
 coseBase.CoSELayout = __webpack_require__(765);
 coseBase.CoSENode = __webpack_require__(991);
 coseBase.ConstraintHandler = __webpack_require__(902);
-
 module.exports = coseBase;
 
 /***/ }),
@@ -38,14 +36,12 @@ module.exports = coseBase;
 
 
 var FDLayoutConstants = (__webpack_require__(730).FDLayoutConstants);
-
 function CoSEConstants() {}
 
 //CoSEConstants inherits static props in FDLayoutConstants
 for (var prop in FDLayoutConstants) {
   CoSEConstants[prop] = FDLayoutConstants[prop];
 }
-
 CoSEConstants.DEFAULT_USE_MULTI_LEVEL_SCALING = false;
 CoSEConstants.DEFAULT_RADIAL_SEPARATION = FDLayoutConstants.DEFAULT_EDGE_LENGTH;
 CoSEConstants.DEFAULT_COMPONENT_SEPERATION = 60;
@@ -73,16 +69,13 @@ module.exports = CoSEConstants;
 
 
 var FDLayoutEdge = (__webpack_require__(730).FDLayoutEdge);
-
 function CoSEEdge(source, target, vEdge) {
   FDLayoutEdge.call(this, source, target, vEdge);
 }
-
 CoSEEdge.prototype = Object.create(FDLayoutEdge.prototype);
 for (var prop in FDLayoutEdge) {
   CoSEEdge[prop] = FDLayoutEdge[prop];
 }
-
 module.exports = CoSEEdge;
 
 /***/ }),
@@ -93,17 +86,14 @@ module.exports = CoSEEdge;
 
 
 var LGraph = (__webpack_require__(730).LGraph);
-
 function CoSEGraph(parent, graphMgr, vGraph) {
   LGraph.call(this, parent, graphMgr, vGraph);
   this.boundaryNodes = [];
 }
-
 CoSEGraph.prototype = Object.create(LGraph.prototype);
 for (var prop in LGraph) {
   CoSEGraph[prop] = LGraph[prop];
 }
-
 module.exports = CoSEGraph;
 
 /***/ }),
@@ -114,16 +104,13 @@ module.exports = CoSEGraph;
 
 
 var LGraphManager = (__webpack_require__(730).LGraphManager);
-
 function CoSEGraphManager(layout) {
   LGraphManager.call(this, layout);
 }
-
 CoSEGraphManager.prototype = Object.create(LGraphManager.prototype);
 for (var prop in LGraphManager) {
   CoSEGraphManager[prop] = LGraphManager[prop];
 }
-
 module.exports = CoSEGraphManager;
 
 /***/ }),
@@ -152,38 +139,29 @@ var IGeometry = (__webpack_require__(730).IGeometry);
 var LGraph = (__webpack_require__(730).LGraph);
 var Transform = (__webpack_require__(730).Transform);
 var LinkedList = (__webpack_require__(730).LinkedList);
-
 function CoSELayout() {
   FDLayout.call(this);
-
   this.toBeTiled = {}; // Memorize if a node is to be tiled or is tiled
   this.constraints = {}; // keep layout constraints
 }
-
 CoSELayout.prototype = Object.create(FDLayout.prototype);
-
 for (var prop in FDLayout) {
   CoSELayout[prop] = FDLayout[prop];
 }
-
 CoSELayout.prototype.newGraphManager = function () {
   var gm = new CoSEGraphManager(this);
   this.graphManager = gm;
   return gm;
 };
-
 CoSELayout.prototype.newGraph = function (vGraph) {
   return new CoSEGraph(null, this.graphManager, vGraph);
 };
-
 CoSELayout.prototype.newNode = function (vNode) {
   return new CoSENode(this.graphManager, vNode);
 };
-
 CoSELayout.prototype.newEdge = function (vEdge) {
   return new CoSEEdge(null, null, vEdge);
 };
-
 CoSELayout.prototype.updateGrid = function () {
   var i;
   var nodeA;
@@ -207,13 +185,10 @@ CoSELayout.prototype.updateGrid = function () {
 // NEW2
 // returns true if `node` is inside `boundaryNode`'s child graph (directly or nested)
 CoSELayout.prototype.isNodeInBoundary = function (node, boundaryNode) {
-
   // if boundary node has a child graph, walk up node's owner graph chain
   // until you either hit boundaryNode.getChild() or reach root
   var boundaryGraph = boundaryNode.boundaryGraph;
-
   if (!boundaryGraph) return false;
-
   var g = node.getChild(); // node's owning graph
 
   while (g) {
@@ -225,10 +200,8 @@ CoSELayout.prototype.isNodeInBoundary = function (node, boundaryNode) {
     if (!parentNode) break;
     g = parentNode.getOwner();
   }
-
   return false;
 };
-
 CoSELayout.prototype.shouldApplyRepulsion = function (nodeA, nodeB) {
   // keep your existing "same owner" rule elsewhere if you want;
   // this is only the boundary exception
@@ -242,18 +215,14 @@ CoSELayout.prototype.shouldApplyRepulsion = function (nodeA, nodeB) {
 CoSELayout.prototype.isInterGraphBoundaryEdge = function (edge) {
   var source = edge.getSource();
   var target = edge.getTarget();
-
   var sourceParentNode = source.boundaryGraph ? source.boundaryGraph.getParent() : source.getOwner().getParent();
   var targetParentNode = target.boundaryGraph ? target.boundaryGraph.getParent() : target.getOwner().getParent();
-
   return sourceParentNode !== targetParentNode;
 };
 
 // OVERRIDE
 CoSELayout.prototype.calcRepulsionForce = function (nodeA, nodeB) {
-
   if (!this.shouldApplyRepulsion(nodeA, nodeB)) return;
-
   var rectA = nodeA.getRect();
   var rectB = nodeB.getRect();
   var overlapAmount = new Array(2);
@@ -265,8 +234,8 @@ CoSELayout.prototype.calcRepulsionForce = function (nodeA, nodeB) {
   var repulsionForce;
   var repulsionForceX;
   var repulsionForceY;
-
-  if (rectA.intersects(rectB)) // two nodes overlap
+  if (rectA.intersects(rectB))
+    // two nodes overlap
     {
       // Resolve boundary node overlaps along their movement axis only
       var separationAxis = null;
@@ -280,32 +249,31 @@ CoSELayout.prototype.calcRepulsionForce = function (nodeA, nodeB) {
 
       // calculate separation amount in x and y directions
       IGeometry.calcSeparationAmount(rectA, rectB, overlapAmount, FDLayoutConstants.DEFAULT_EDGE_LENGTH / 2.0, separationAxis);
-
       repulsionForceX = 2 * overlapAmount[0];
       repulsionForceY = 2 * overlapAmount[1];
-
       var childrenConstant = nodeA.noOfChildren * nodeB.noOfChildren / (nodeA.noOfChildren + nodeB.noOfChildren);
 
       // Apply forces on the two nodes
       var repulsionMultiplier = 1;
       if (nodeA.fixedPosition || nodeB.fixedPosition) repulsionMultiplier = 2;
-
       nodeA.repulsionForceX -= childrenConstant * repulsionForceX * repulsionMultiplier;
       nodeA.repulsionForceY -= childrenConstant * repulsionForceY * repulsionMultiplier;
       nodeB.repulsionForceX += childrenConstant * repulsionForceX * repulsionMultiplier;
       nodeB.repulsionForceY += childrenConstant * repulsionForceY * repulsionMultiplier;
-    } else // no overlap
+    } else
+    // no overlap
     {
       // calculate distance
 
-      if (this.uniformLeafNodeSizes && nodeA.getChild() == null && nodeB.getChild() == null) // simply base repulsion on distance of node centers
+      if (this.uniformLeafNodeSizes && nodeA.getChild() == null && nodeB.getChild() == null)
+        // simply base repulsion on distance of node centers
         {
           distanceX = rectB.getCenterX() - rectA.getCenterX();
           distanceY = rectB.getCenterY() - rectA.getCenterY();
-        } else // use clipping points
+        } else
+        // use clipping points
         {
           IGeometry.getIntersection(rectA, rectB, clipPoints);
-
           distanceX = clipPoints[2] - clipPoints[0];
           distanceY = clipPoints[3] - clipPoints[1];
         }
@@ -314,11 +282,9 @@ CoSELayout.prototype.calcRepulsionForce = function (nodeA, nodeB) {
       if (Math.abs(distanceX) < FDLayoutConstants.MIN_REPULSION_DIST) {
         distanceX = IMath.sign(distanceX) * FDLayoutConstants.MIN_REPULSION_DIST;
       }
-
       if (Math.abs(distanceY) < FDLayoutConstants.MIN_REPULSION_DIST) {
         distanceY = IMath.sign(distanceY) * FDLayoutConstants.MIN_REPULSION_DIST;
       }
-
       distanceSquared = distanceX * distanceX + distanceY * distanceY;
       distance = Math.sqrt(distanceSquared);
 
@@ -336,7 +302,6 @@ CoSELayout.prototype.calcRepulsionForce = function (nodeA, nodeB) {
       nodeB.repulsionForceY += repulsionForceY;
     }
 };
-
 CoSELayout.prototype.moveBoundaryNodes = function () {
   var allNodes = this.getAllNodes();
   var boundaryInfo = [];
@@ -346,21 +311,17 @@ CoSELayout.prototype.moveBoundaryNodes = function () {
     var node = allNodes[i];
     var graph = node.boundaryGraph;
     if (!graph) continue;
-
     var left = graph.getLeft();
     var right = graph.getRight();
     var top = graph.getTop();
     var bottom = graph.getBottom();
     var w = right - left;
     var h = bottom - top;
-
     var cx = node.getCenterX();
     var cy = node.getCenterY();
-
     var side = null;
     var corner = null;
     var T = 0;
-
     if (node.fixedPosition) {
       side = node.fixedPosition.location;
       T = node.fixedPosition.T !== undefined ? node.fixedPosition.T : 0.5;
@@ -368,56 +329,44 @@ CoSELayout.prototype.moveBoundaryNodes = function () {
         corner = side;
       }
     } else {
-
       var loc = node.location(); // e.g. "top", "bottom", "left", "right", "top-left", ...
       if (!loc) continue;
-
       switch (loc) {
         case "top-left":
           corner = "top-left";
           break;
-
         case "top-right":
           corner = "top-right";
           break;
-
         case "bottom-left":
           corner = "bottom-left";
           break;
-
         case "bottom-right":
           corner = "bottom-right";
           break;
-
         case "top":
           side = "top";
           T = (cx - left) / w;
           break;
-
         case "bottom":
           side = "bottom";
           T = (cx - left) / w;
           break;
-
         case "left":
           side = "left";
           T = (cy - top) / h;
           break;
-
         case "right":
           side = "right";
           T = (cy - top) / h;
           break;
-
         default:
           continue;
       }
     }
-
     if (!corner) {
       if (T < 0) T = 0;else if (T > 1) T = 1;
     }
-
     boundaryInfo.push({
       node: node,
       graph: graph,
@@ -435,27 +384,32 @@ CoSELayout.prototype.moveBoundaryNodes = function () {
     var info = boundaryInfo[i];
     var node = info.node;
     var graph = info.graph;
-
     var left = graph.getLeft();
     var right = graph.getRight();
     var top = graph.getTop();
     var bottom = graph.getBottom();
     var w = right - left;
     var h = bottom - top;
-
     var x, y;
-
     if (info.corner) {
       // corners ignore T; location fully determines position
       switch (info.corner) {
         case "top-left":
-          x = left;y = top;break;
+          x = left;
+          y = top;
+          break;
         case "top-right":
-          x = right;y = top;break;
+          x = right;
+          y = top;
+          break;
         case "bottom-left":
-          x = left;y = bottom;break;
+          x = left;
+          y = bottom;
+          break;
         case "bottom-right":
-          x = right;y = bottom;break;
+          x = right;
+          y = bottom;
+          break;
       }
     } else {
       switch (info.side) {
@@ -479,11 +433,9 @@ CoSELayout.prototype.moveBoundaryNodes = function () {
           continue;
       }
     }
-
     node.setCenter(x, y);
   }
 };
-
 CoSELayout.prototype.adjustBoundaryForces = function () {
   var allNodes = this.getAllNodes();
   for (var i = 0; i < allNodes.length; i++) {
@@ -493,13 +445,10 @@ CoSELayout.prototype.adjustBoundaryForces = function () {
     }
   }
 };
-
 CoSELayout.prototype.adjustBoundaryForce = function (node) {
   if (!node.boundaryGraph) return;
-
   var boundaryParent = node.boundaryGraph.getParent();
   if (!boundaryParent) return;
-
   node.gravitationForceX = 0;
   node.gravitationForceY = 0;
 
@@ -508,7 +457,6 @@ CoSELayout.prototype.adjustBoundaryForce = function (node) {
   boundaryParent.springForceY += node.springForceY;
   boundaryParent.repulsionForceX += node.repulsionForceX;
   boundaryParent.repulsionForceY += node.repulsionForceY;
-
   var loc = node.location(); // 'top', 'bottom', 'left', 'right', 'top-left', ...
   var last = node.last || 'none'; // 'top' | 'bottom' | 'left' | 'right' | 'none'
   var it = node.iterationCountAtCorner || 0;
@@ -524,31 +472,25 @@ CoSELayout.prototype.adjustBoundaryForce = function (node) {
     it = 0;
     last = loc;
   }
-
   if (node.fixedPosition) return;
 
   // ---------- Corner behavior ----------
   var isCorner = loc === 'top-left' || loc === 'top-right' || loc === 'bottom-left' || loc === 'bottom-right';
-
   if (isCorner) {
     var res = this._handleCornerBoundary(node, loc, last, it, maxIt);
     it = it + 1;
     last = res.last;
   }
-
   node.last = last;
   node.iterationCountAtCorner = it;
 };
-
 CoSELayout.prototype._handleCornerBoundary = function (node, loc, last, it, maxIt) {
-
   function getFxFy() {
     return {
       fx: node.springForceX + node.repulsionForceX + node.gravitationForceX,
       fy: node.springForceY + node.repulsionForceY + node.gravitationForceY
     };
   }
-
   var cornerSides = function cornerSides(loc) {
     switch (loc) {
       case 'top-left':
@@ -564,16 +506,13 @@ CoSELayout.prototype._handleCornerBoundary = function (node, loc, last, it, maxI
     }
   };
   var sides = cornerSides(loc);
-
   if (last !== sides[0] && last !== sides[1]) {
     last = sides[0];
     it = 0;
   }
-
   var f = getFxFy();
   var fx = f.fx;
   var fy = f.fy;
-
   if (sides.includes('top') && fy < 0) {
     node.clearForceY();
   }
@@ -586,11 +525,9 @@ CoSELayout.prototype._handleCornerBoundary = function (node, loc, last, it, maxI
   if (sides.includes('right') && fx > 0) {
     node.clearForceX();
   }
-
   f = getFxFy();
   fx = f.fx;
   fy = f.fy;
-
   var absX = Math.abs(fx);
   var absY = Math.abs(fy);
 
@@ -605,7 +542,6 @@ CoSELayout.prototype._handleCornerBoundary = function (node, loc, last, it, maxI
       node.clearForceY();
     }
   }
-
   if (last === 'top' || last === 'bottom') {
     if (it < maxIt) {
       node.clearForceY();
@@ -619,13 +555,13 @@ CoSELayout.prototype._handleCornerBoundary = function (node, loc, last, it, maxI
       afterMaxIt();
     }
   }
-
-  return { last: last };
+  return {
+    last: last
+  };
 };
 
 // OVERRIDE
 CoSELayout.prototype.positionNodesRandomly = function (graph) {
-
   if (graph == undefined) {
     //assert !this.incremental;
     this.positionNodesRandomly(this.getGraphManager().getRoot());
@@ -633,7 +569,6 @@ CoSELayout.prototype.positionNodesRandomly = function (graph) {
   } else {
     var lNode;
     var childGraph;
-
     var nodes = graph.getNodes();
     for (var i = 0; i < nodes.length; i++) {
       lNode = nodes[i];
@@ -655,15 +590,12 @@ CoSELayout.prototype.positionNodesRandomly = function (graph) {
     }
   }
 };
-
 CoSELayout.prototype.positionBoundaryNodes = function () {
   var lNode;
   var bGraph;
-
   var nodes = this.graphManager.getAllNodes();
   for (var i = 0; i < nodes.length; i++) {
     lNode = nodes[i];
-
     if (lNode.boundaryGraph) {
       bGraph = lNode.boundaryGraph;
       var left = bGraph.getLeft();
@@ -678,7 +610,6 @@ CoSELayout.prototype.positionBoundaryNodes = function () {
     }
   }
 };
-
 CoSELayout.prototype.initParameters = function () {
   FDLayout.prototype.initParameters.call(this, arguments);
   if (!this.isSubLayout) {
@@ -687,7 +618,6 @@ CoSELayout.prototype.initParameters = function () {
     } else {
       this.idealEdgeLength = CoSEConstants.DEFAULT_EDGE_LENGTH;
     }
-
     this.useSmartIdealEdgeLengthCalculation = CoSEConstants.DEFAULT_USE_SMART_IDEAL_EDGE_LENGTH_CALCULATION;
     this.gravityConstant = FDLayoutConstants.DEFAULT_GRAVITY_STRENGTH;
     this.compoundGravityConstant = FDLayoutConstants.DEFAULT_COMPOUND_GRAVITY_STRENGTH;
@@ -713,18 +643,15 @@ CoSELayout.prototype.initSpringEmbedder = function () {
   this.finalTemperature = 0.04;
   this.coolingAdjuster = 1;
 };
-
 CoSELayout.prototype.layout = function () {
   var createBendsAsNeeded = LayoutConstants.DEFAULT_CREATE_BENDS_AS_NEEDED;
   if (createBendsAsNeeded) {
     this.createBendpoints();
     this.graphManager.resetAllEdges();
   }
-
   this.level = 0;
   return this.classicLayout();
 };
-
 CoSELayout.prototype.classicLayout = function () {
   this.nodesWithGravity = this.calculateNodesToApplyGravitationTo();
   this.graphManager.setAllNodesToApplyGravitation(this.nodesWithGravity);
@@ -733,7 +660,6 @@ CoSELayout.prototype.classicLayout = function () {
   this.graphManager.calcInclusionTreeDepths();
   this.graphManager.getRoot().calcEstimatedSize();
   this.calcIdealEdgeLengths();
-
   if (!this.incremental) {
     var forest = this.getFlatForest();
 
@@ -743,20 +669,20 @@ CoSELayout.prototype.classicLayout = function () {
     }
     // The graph associated with this layout is not flat or a forest
     else {
-        // Reduce the trees when incremental mode is not enabled and graph is not a forest 
-        this.reduceTrees();
-        // Update nodes that gravity will be applied
-        this.graphManager.resetAllNodesToApplyGravitation();
-        var allNodes = new Set(this.getAllNodes());
-        var intersection = this.nodesWithGravity.filter(function (x) {
-          return allNodes.has(x);
-        });
-        this.graphManager.setAllNodesToApplyGravitation(intersection);
-        // CHANGED
-        this.positionNodesRandomly();
-        this.graphManager.updateBounds();
-        this.positionBoundaryNodes();
-      }
+      // Reduce the trees when incremental mode is not enabled and graph is not a forest 
+      this.reduceTrees();
+      // Update nodes that gravity will be applied
+      this.graphManager.resetAllNodesToApplyGravitation();
+      var allNodes = new Set(this.getAllNodes());
+      var intersection = this.nodesWithGravity.filter(function (x) {
+        return allNodes.has(x);
+      });
+      this.graphManager.setAllNodesToApplyGravitation(intersection);
+      // CHANGED
+      this.positionNodesRandomly();
+      this.graphManager.updateBounds();
+      this.positionBoundaryNodes();
+    }
   } else {
     if (CoSEConstants.TREE_REDUCTION_ON_INCREMENTAL) {
       // Reduce the trees in incremental mode if only this constant is set to true 
@@ -770,23 +696,18 @@ CoSELayout.prototype.classicLayout = function () {
       this.graphManager.setAllNodesToApplyGravitation(intersection);
     }
   }
-
   if (Object.keys(this.constraints).length > 0) {
     ConstraintHandler.handleConstraints(this);
     this.initConstraintVariables();
   }
-
   this.initSpringEmbedder();
   if (CoSEConstants.APPLY_LAYOUT) {
     this.runSpringEmbedder();
   }
-
   return true;
 };
-
 CoSELayout.prototype.tick = function () {
   this.totalIterations++;
-
   if (this.totalIterations === this.maxIterations && !this.isTreeGrowing && !this.isGrowthFinished) {
     if (this.prunedNodesAll.length > 0) {
       this.isTreeGrowing = true;
@@ -794,7 +715,6 @@ CoSELayout.prototype.tick = function () {
       return true;
     }
   }
-
   if (this.totalIterations % FDLayoutConstants.CONVERGENCE_CHECK_PERIOD == 0 && !this.isTreeGrowing && !this.isGrowthFinished) {
     if (this.isConverged()) {
       if (this.prunedNodesAll.length > 0) {
@@ -803,9 +723,7 @@ CoSELayout.prototype.tick = function () {
         return true;
       }
     }
-
     this.coolingCycle++;
-
     if (this.layoutQuality == 0) {
       // quality - "draft"
       this.coolingAdjuster = this.coolingCycle;
@@ -832,7 +750,6 @@ CoSELayout.prototype.tick = function () {
           return allNodes.has(x);
         });
         this.graphManager.setAllNodesToApplyGravitation(intersection);
-
         this.graphManager.updateBounds();
         this.updateGrid();
         if (CoSEConstants.PURE_INCREMENTAL) this.coolingFactor = FDLayoutConstants.DEFAULT_COOLING_FACTOR_INCREMENTAL / 2;else this.coolingFactor = FDLayoutConstants.DEFAULT_COOLING_FACTOR_INCREMENTAL;
@@ -855,10 +772,8 @@ CoSELayout.prototype.tick = function () {
     if (CoSEConstants.PURE_INCREMENTAL) this.coolingFactor = FDLayoutConstants.DEFAULT_COOLING_FACTOR_INCREMENTAL / 2 * ((100 - this.afterGrowthIterations) / 100);else this.coolingFactor = FDLayoutConstants.DEFAULT_COOLING_FACTOR_INCREMENTAL * ((100 - this.afterGrowthIterations) / 100);
     this.afterGrowthIterations++;
   }
-
   var gridUpdateAllowed = !this.isTreeGrowing && !this.isGrowthFinished;
   var forceToNodeSurroundingUpdate = this.growTreeIterations % 10 == 1 && this.isTreeGrowing || this.afterGrowthIterations % 10 == 1 && this.isGrowthFinished;
-
   this.totalDisplacement = 0;
   this.graphManager.updateBounds();
   this.calcSpringForces();
@@ -869,10 +784,8 @@ CoSELayout.prototype.tick = function () {
   this.moveNodes();
   this.moveBoundaryNodes();
   this.animate();
-
   return false; // Layout is not ended yet return false
 };
-
 CoSELayout.prototype.getPositionsData = function () {
   var allNodes = this.graphManager.getAllNodes();
   var pData = {};
@@ -887,10 +800,8 @@ CoSELayout.prototype.getPositionsData = function () {
       h: rect.height
     };
   }
-
   return pData;
 };
-
 CoSELayout.prototype.runSpringEmbedder = function () {
   this.initialAnimationPeriod = 25;
   this.animationPeriod = this.initialAnimationPeriod;
@@ -904,7 +815,6 @@ CoSELayout.prototype.runSpringEmbedder = function () {
     while (!layoutEnded) {
       layoutEnded = this.tick();
     }
-
     this.graphManager.updateBounds();
   }
 };
@@ -919,7 +829,6 @@ CoSELayout.prototype.moveNodes = function () {
     node = lNodes[i];
     node.calculateDisplacement();
   }
-
   if (Object.keys(this.constraints).length > 0) {
     this.updateDisplacements();
   }
@@ -940,39 +849,30 @@ CoSELayout.prototype.calcIdealEdgeLengths = function () {
   var target;
   var sizeOfSourceInLca;
   var sizeOfTargetInLca;
-
   var allEdges = this.getGraphManager().getAllEdges();
   for (var i = 0; i < allEdges.length; i++) {
     edge = allEdges[i];
-
     originalIdealLength = edge.idealLength;
-
     if (edge.isInterGraph) {
       source = edge.getSource();
       target = edge.getTarget();
-
       if ((source.boundaryGraph || target.boundaryGraph) && !this.isInterGraphBoundaryEdge(edge)) continue;
-
       sizeOfSourceInLca = edge.getSourceInLca().getEstimatedSize();
       sizeOfTargetInLca = edge.getTargetInLca().getEstimatedSize();
-
       if (this.useSmartIdealEdgeLengthCalculation) {
         edge.idealLength += sizeOfSourceInLca + sizeOfTargetInLca - 2 * LayoutConstants.SIMPLE_NODE_SIZE;
       }
-
       lcaDepth = edge.getLca().getInclusionTreeDepth();
 
       // For boundary nodes, add 1 to depth
       var sourceDepth = source.getInclusionTreeDepth();
       var targetDepth = target.getInclusionTreeDepth();
-
       if (source.boundaryGraph) {
         sourceDepth = source.boundaryGraph.getParent().getInclusionTreeDepth() + 1;
       }
       if (target.boundaryGraph) {
         targetDepth = target.boundaryGraph.getParent().getInclusionTreeDepth() + 1;
       }
-
       edge.idealLength += originalIdealLength * FDLayoutConstants.PER_LEVEL_IDEAL_EDGE_LENGTH_FACTOR * (sourceDepth + targetDepth - 2 * lcaDepth);
     }
   }
@@ -985,7 +885,6 @@ CoSELayout.prototype.initConstraintVariables = function () {
   var self = this;
   this.idToNodeMap = new Map();
   this.fixedNodeSet = new Set();
-
   var allNodes = this.graphManager.getAllNodes();
 
   // fill idToNodeMap
@@ -995,7 +894,7 @@ CoSELayout.prototype.initConstraintVariables = function () {
   }
 
   // calculate fixed node weight for given compound node
-  var calculateCompoundWeight = function calculateCompoundWeight(compoundNode) {
+  var _calculateCompoundWeight = function calculateCompoundWeight(compoundNode) {
     var nodes = compoundNode.getChild().getNodes();
     var node;
     var fixedNodeWeight = 0;
@@ -1006,12 +905,11 @@ CoSELayout.prototype.initConstraintVariables = function () {
           fixedNodeWeight += 100;
         }
       } else {
-        fixedNodeWeight += calculateCompoundWeight(node);
+        fixedNodeWeight += _calculateCompoundWeight(node);
       }
     }
     return fixedNodeWeight;
   };
-
   if (this.constraints.fixedNodeConstraint) {
     // fill fixedNodeSet
     this.constraints.fixedNodeConstraint.forEach(function (nodeData) {
@@ -1021,18 +919,16 @@ CoSELayout.prototype.initConstraintVariables = function () {
     // assign fixed node weights to compounds if they contain fixed nodes
     var allNodes = this.graphManager.getAllNodes();
     var node;
-
     for (var i = 0; i < allNodes.length; i++) {
       node = allNodes[i];
       if (node.getChild() != null) {
-        var fixedNodeWeight = calculateCompoundWeight(node);
+        var fixedNodeWeight = _calculateCompoundWeight(node);
         if (fixedNodeWeight > 0) {
           node.fixedNodeWeight = fixedNodeWeight;
         }
       }
     }
   }
-
   if (this.constraints.relativePlacementConstraint) {
     var nodeToDummyForVerticalAlignment = new Map();
     var nodeToDummyForHorizontalAlignment = new Map();
@@ -1046,7 +942,6 @@ CoSELayout.prototype.initConstraintVariables = function () {
       self.fixedNodesOnHorizontal.add(nodeId);
       self.fixedNodesOnVertical.add(nodeId);
     });
-
     if (this.constraints.alignmentConstraint) {
       if (this.constraints.alignmentConstraint.vertical) {
         var verticalAlignment = this.constraints.alignmentConstraint.vertical;
@@ -1075,9 +970,7 @@ CoSELayout.prototype.initConstraintVariables = function () {
         }
       }
     }
-
     if (CoSEConstants.RELAX_MOVEMENT_ON_CONSTRAINTS) {
-
       this.shuffle = function (array) {
         var j, x, i;
         for (i = array.length - 1; i >= 2 * array.length / 3; i--) {
@@ -1088,7 +981,6 @@ CoSELayout.prototype.initConstraintVariables = function () {
         }
         return array;
       };
-
       this.nodesInRelativeHorizontal = [];
       this.nodesInRelativeVertical = [];
       this.nodeToRelativeConstraintMapHorizontal = new Map();
@@ -1101,7 +993,6 @@ CoSELayout.prototype.initConstraintVariables = function () {
         if (constraint.left) {
           var nodeIdLeft = nodeToDummyForVerticalAlignment.has(constraint.left) ? nodeToDummyForVerticalAlignment.get(constraint.left) : constraint.left;
           var nodeIdRight = nodeToDummyForVerticalAlignment.has(constraint.right) ? nodeToDummyForVerticalAlignment.get(constraint.right) : constraint.right;
-
           if (!self.nodesInRelativeHorizontal.includes(nodeIdLeft)) {
             self.nodesInRelativeHorizontal.push(nodeIdLeft);
             self.nodeToRelativeConstraintMapHorizontal.set(nodeIdLeft, []);
@@ -1120,13 +1011,17 @@ CoSELayout.prototype.initConstraintVariables = function () {
               self.nodeToTempPositionMapHorizontal.set(nodeIdRight, self.idToNodeMap.get(nodeIdRight).getCenterX());
             }
           }
-
-          self.nodeToRelativeConstraintMapHorizontal.get(nodeIdLeft).push({ right: nodeIdRight, gap: constraint.gap });
-          self.nodeToRelativeConstraintMapHorizontal.get(nodeIdRight).push({ left: nodeIdLeft, gap: constraint.gap });
+          self.nodeToRelativeConstraintMapHorizontal.get(nodeIdLeft).push({
+            right: nodeIdRight,
+            gap: constraint.gap
+          });
+          self.nodeToRelativeConstraintMapHorizontal.get(nodeIdRight).push({
+            left: nodeIdLeft,
+            gap: constraint.gap
+          });
         } else {
           var nodeIdTop = nodeToDummyForHorizontalAlignment.has(constraint.top) ? nodeToDummyForHorizontalAlignment.get(constraint.top) : constraint.top;
           var nodeIdBottom = nodeToDummyForHorizontalAlignment.has(constraint.bottom) ? nodeToDummyForHorizontalAlignment.get(constraint.bottom) : constraint.bottom;
-
           if (!self.nodesInRelativeVertical.includes(nodeIdTop)) {
             self.nodesInRelativeVertical.push(nodeIdTop);
             self.nodeToRelativeConstraintMapVertical.set(nodeIdTop, []);
@@ -1145,8 +1040,14 @@ CoSELayout.prototype.initConstraintVariables = function () {
               self.nodeToTempPositionMapVertical.set(nodeIdBottom, self.idToNodeMap.get(nodeIdBottom).getCenterY());
             }
           }
-          self.nodeToRelativeConstraintMapVertical.get(nodeIdTop).push({ bottom: nodeIdBottom, gap: constraint.gap });
-          self.nodeToRelativeConstraintMapVertical.get(nodeIdBottom).push({ top: nodeIdTop, gap: constraint.gap });
+          self.nodeToRelativeConstraintMapVertical.get(nodeIdTop).push({
+            bottom: nodeIdBottom,
+            gap: constraint.gap
+          });
+          self.nodeToRelativeConstraintMapVertical.get(nodeIdBottom).push({
+            top: nodeIdTop,
+            gap: constraint.gap
+          });
         }
       });
     } else {
@@ -1192,7 +1093,6 @@ CoSELayout.prototype.initConstraintVariables = function () {
         var queue = new LinkedList();
         var visited = new Set();
         var count = 0;
-
         graph.forEach(function (value, key) {
           if (!visited.has(key)) {
             components[count] = [];
@@ -1201,7 +1101,6 @@ CoSELayout.prototype.initConstraintVariables = function () {
             queue.push(currentNode);
             visited.add(currentNode);
             components[count].push(currentNode);
-
             while (queue.length != 0) {
               currentNode = queue.shift();
               if (fixedNodes.has(currentNode)) {
@@ -1219,10 +1118,11 @@ CoSELayout.prototype.initConstraintVariables = function () {
             count++;
           }
         });
-
-        return { components: components, isFixed: isFixed };
+        return {
+          components: components,
+          isFixed: isFixed
+        };
       };
-
       var resultOnHorizontal = constructComponents(subGraphOnHorizontal, self.fixedNodesOnHorizontal);
       this.componentsOnHorizontal = resultOnHorizontal.components;
       this.fixedComponentsOnHorizontal = resultOnHorizontal.isFixed;
@@ -1243,7 +1143,6 @@ CoSELayout.prototype.updateDisplacements = function () {
       fixedNode.displacementY = 0;
     });
   }
-
   if (this.constraints.alignmentConstraint) {
     if (this.constraints.alignmentConstraint.vertical) {
       var allVerticalAlignments = this.constraints.alignmentConstraint.vertical;
@@ -1280,16 +1179,13 @@ CoSELayout.prototype.updateDisplacements = function () {
       }
     }
   }
-
   if (this.constraints.relativePlacementConstraint) {
-
     if (CoSEConstants.RELAX_MOVEMENT_ON_CONSTRAINTS) {
       // shuffle array to randomize node processing order
       if (this.totalIterations % 10 == 0) {
         this.shuffle(this.nodesInRelativeHorizontal);
         this.shuffle(this.nodesInRelativeVertical);
       }
-
       this.nodesInRelativeHorizontal.forEach(function (nodeId) {
         if (!self.fixedNodesOnHorizontal.has(nodeId)) {
           var displacement = 0;
@@ -1321,7 +1217,6 @@ CoSELayout.prototype.updateDisplacements = function () {
           }
         }
       });
-
       this.nodesInRelativeVertical.forEach(function (nodeId) {
         if (!self.fixedNodesOnHorizontal.has(nodeId)) {
           var displacement = 0;
@@ -1391,7 +1286,6 @@ CoSELayout.prototype.updateDisplacements = function () {
           }
         }
       }
-
       for (var i = 0; i < this.componentsOnVertical.length; i++) {
         var component = this.componentsOnVertical[i];
         if (this.fixedComponentsOnVertical[i]) {
@@ -1432,27 +1326,21 @@ CoSELayout.prototype.updateDisplacements = function () {
     }
   }
 };
-
 CoSELayout.prototype.calculateNodesToApplyGravitationTo = function () {
   var nodeList = [];
   var graph;
-
   var graphs = this.graphManager.getGraphs();
   var size = graphs.length;
   var i;
   for (i = 0; i < size; i++) {
     graph = graphs[i];
-
     graph.updateConnected();
-
     if (!graph.isConnected) {
       nodeList = nodeList.concat(graph.getNodes());
     }
   }
-
   return nodeList;
 };
-
 CoSELayout.prototype.createBendpoints = function () {
   var edges = [];
   edges = edges.concat(this.graphManager.getAllEdges());
@@ -1460,11 +1348,9 @@ CoSELayout.prototype.createBendpoints = function () {
   var i;
   for (i = 0; i < edges.length; i++) {
     var edge = edges[i];
-
     if (!visited.has(edge)) {
       var source = edge.getSource();
       var target = edge.getTarget();
-
       if (source == target) {
         edge.getBendpoints().push(new PointD());
         edge.getBendpoints().push(new PointD());
@@ -1472,10 +1358,8 @@ CoSELayout.prototype.createBendpoints = function () {
         visited.add(edge);
       } else {
         var edgeList = [];
-
         edgeList = edgeList.concat(source.getEdgeListToNode(target));
         edgeList = edgeList.concat(target.getEdgeListToNode(source));
-
         if (!visited.has(edgeList[0])) {
           if (edgeList.length > 1) {
             var k;
@@ -1491,13 +1375,11 @@ CoSELayout.prototype.createBendpoints = function () {
         }
       }
     }
-
     if (visited.size == edges.length) {
       break;
     }
   }
 };
-
 CoSELayout.prototype.positionNodesRadially = function (forest) {
   // We tile the trees to a grid row by row; first tree starts at (0,0)
   var currentStartingPoint = new Point(0, 0);
@@ -1506,21 +1388,17 @@ CoSELayout.prototype.positionNodesRadially = function (forest) {
   var currentY = 0;
   var currentX = 0;
   var point = new PointD(0, 0);
-
   for (var i = 0; i < forest.length; i++) {
     if (i % numberOfColumns == 0) {
       // Start of a new row, make the x coordinate 0, increment the
       // y coordinate with the max height of the previous row
       currentX = 0;
       currentY = height;
-
       if (i != 0) {
         currentY += CoSEConstants.DEFAULT_COMPONENT_SEPERATION;
       }
-
       height = 0;
     }
-
     var tree = forest[i];
 
     // Find the center of the tree
@@ -1532,46 +1410,35 @@ CoSELayout.prototype.positionNodesRadially = function (forest) {
 
     // Do a radial layout starting with the center
     point = CoSELayout.radialLayout(tree, centerNode, currentStartingPoint);
-
     if (point.y > height) {
       height = Math.floor(point.y);
     }
-
     currentX = Math.floor(point.x + CoSEConstants.DEFAULT_COMPONENT_SEPERATION);
   }
-
   this.transform(new PointD(LayoutConstants.WORLD_CENTER_X - point.x / 2, LayoutConstants.WORLD_CENTER_Y - point.y / 2));
 };
-
 CoSELayout.radialLayout = function (tree, centerNode, startingPoint) {
   var radialSep = Math.max(this.maxDiagonalInTree(tree), CoSEConstants.DEFAULT_RADIAL_SEPARATION);
   CoSELayout.branchRadialLayout(centerNode, null, 0, 359, 0, radialSep);
   var bounds = LGraph.calculateBounds(tree);
-
   var transform = new Transform();
   transform.setDeviceOrgX(bounds.getMinX());
   transform.setDeviceOrgY(bounds.getMinY());
   transform.setWorldOrgX(startingPoint.x);
   transform.setWorldOrgY(startingPoint.y);
-
   for (var i = 0; i < tree.length; i++) {
     var node = tree[i];
     node.transform(transform);
   }
-
   var bottomRight = new PointD(bounds.getMaxX(), bounds.getMaxY());
-
   return transform.inverseTransformPoint(bottomRight);
 };
-
 CoSELayout.branchRadialLayout = function (node, parentOfNode, startAngle, endAngle, distance, radialSeparation) {
   // First, position this node by finding its angle.
   var halfInterval = (endAngle - startAngle + 1) / 2;
-
   if (halfInterval < 0) {
     halfInterval += 180;
   }
-
   var nodeAngle = (halfInterval + startAngle) % 360;
   var teta = nodeAngle * IGeometry.TWO_PI / 360;
 
@@ -1579,7 +1446,6 @@ CoSELayout.branchRadialLayout = function (node, parentOfNode, startAngle, endAng
   var cos_teta = Math.cos(teta);
   var x_ = distance * Math.cos(teta);
   var y_ = distance * Math.sin(teta);
-
   node.setCenter(x_, y_);
 
   // Traverse all neighbors of this node and recursively call this
@@ -1587,16 +1453,12 @@ CoSELayout.branchRadialLayout = function (node, parentOfNode, startAngle, endAng
   var neighborEdges = [];
   neighborEdges = neighborEdges.concat(node.getEdges());
   var childCount = neighborEdges.length;
-
   if (parentOfNode != null) {
     childCount--;
   }
-
   var branchCount = 0;
-
   var incEdgesCount = neighborEdges.length;
   var startIndex;
-
   var edges = node.getEdgesBetween(parentOfNode);
 
   // If there are multiple edges, prune them until there remains only one
@@ -1612,16 +1474,13 @@ CoSELayout.branchRadialLayout = function (node, parentOfNode, startAngle, endAng
     incEdgesCount--;
     childCount--;
   }
-
   if (parentOfNode != null) {
     //assert edges.length == 1;
     startIndex = (neighborEdges.indexOf(edges[0]) + 1) % incEdgesCount;
   } else {
     startIndex = 0;
   }
-
   var stepAngle = Math.abs(endAngle - startAngle) / childCount;
-
   for (var i = startIndex; branchCount != childCount; i = ++i % incEdgesCount) {
     var currentNeighbor = neighborEdges[i].getOtherEnd(node);
 
@@ -1629,31 +1488,23 @@ CoSELayout.branchRadialLayout = function (node, parentOfNode, startAngle, endAng
     if (currentNeighbor == parentOfNode) {
       continue;
     }
-
     var childStartAngle = (startAngle + branchCount * stepAngle) % 360;
     var childEndAngle = (childStartAngle + stepAngle) % 360;
-
     CoSELayout.branchRadialLayout(currentNeighbor, node, childStartAngle, childEndAngle, distance + radialSeparation, radialSeparation);
-
     branchCount++;
   }
 };
-
 CoSELayout.maxDiagonalInTree = function (tree) {
   var maxDiagonal = Integer.MIN_VALUE;
-
   for (var i = 0; i < tree.length; i++) {
     var node = tree[i];
     var diagonal = node.getDiagonal();
-
     if (diagonal > maxDiagonal) {
       maxDiagonal = diagonal;
     }
   }
-
   return maxDiagonal;
 };
-
 CoSELayout.prototype.calcRepulsionRange = function () {
   // formula is 2 x (level + 1) x idealEdgeLength
   return 2 * (this.level + 1) * this.idealEdgeLength;
@@ -1688,7 +1539,6 @@ CoSELayout.prototype.groupZeroDegreeMembers = function () {
     var p_id = node.getParent().id; // Parent id
 
     if (typeof tempMemberGroups[p_id] === "undefined") tempMemberGroups[p_id] = [];
-
     tempMemberGroups[p_id] = tempMemberGroups[p_id].concat(node); // Push node to the list belongs to its parent in tempMemberGroups
   }
 
@@ -1707,9 +1557,7 @@ CoSELayout.prototype.groupZeroDegreeMembers = function () {
       dummyCompound.paddingRight = parent.paddingRight || 0;
       dummyCompound.paddingBottom = parent.paddingBottom || 0;
       dummyCompound.paddingTop = parent.paddingTop || 0;
-
       self.idToDummyNode[dummyCompoundId] = dummyCompound;
-
       var dummyParentGraph = self.getGraphManager().add(self.newGraph(), dummyCompound);
       var parentGraph = parent.getChild();
 
@@ -1719,23 +1567,19 @@ CoSELayout.prototype.groupZeroDegreeMembers = function () {
       // For each zero degree node in this level remove it from its parent graph and add it to the graph of dummy parent
       for (var i = 0; i < tempMemberGroups[p_id].length; i++) {
         var node = tempMemberGroups[p_id][i];
-
         parentGraph.remove(node);
         dummyParentGraph.add(node);
       }
     }
   });
 };
-
 CoSELayout.prototype.clearCompounds = function () {
   var childGraphMap = {};
   var idToNode = {};
 
   // Get compound ordering by finding the inner one first
   this.performDFSOnCompounds();
-
   for (var i = 0; i < this.compoundOrder.length; i++) {
-
     idToNode[this.compoundOrder[i].id] = this.compoundOrder[i];
     childGraphMap[this.compoundOrder[i].id] = [].concat(this.compoundOrder[i].getChild().getNodes());
 
@@ -1743,18 +1587,15 @@ CoSELayout.prototype.clearCompounds = function () {
     this.graphManager.remove(this.compoundOrder[i].getChild());
     this.compoundOrder[i].child = null;
   }
-
   this.childGraphMap = childGraphMap;
   this.graphManager.resetAllNodes();
 
   // Tile the removed children
   this.tileCompoundMembers(childGraphMap, idToNode);
 };
-
 CoSELayout.prototype.clearZeroDegreeMembers = function () {
   var self = this;
   var tiledZeroDegreePack = this.tiledZeroDegreePack = [];
-
   Object.keys(this.memberGroups).forEach(function (id) {
     var compoundNode = self.idToDummyNode[id]; // Get the dummy compound
 
@@ -1773,10 +1614,8 @@ CoSELayout.prototype.clearZeroDegreeMembers = function () {
 
     // Update compound bounds considering its label properties and set label margins for left and top
     if (CoSEConstants.NODE_DIMENSIONS_INCLUDE_LABELS) {
-
       var width = compoundNode.rect.width;
       var height = compoundNode.rect.height;
-
       if (compoundNode.labelWidth) {
         if (compoundNode.labelPosHorizontal == "left") {
           compoundNode.rect.x -= compoundNode.labelWidth;
@@ -1790,7 +1629,6 @@ CoSELayout.prototype.clearZeroDegreeMembers = function () {
           compoundNode.setWidth(width + compoundNode.labelWidth);
         }
       }
-
       if (compoundNode.labelHeight) {
         if (compoundNode.labelPosVertical == "top") {
           compoundNode.rect.y -= compoundNode.labelHeight;
@@ -1807,43 +1645,34 @@ CoSELayout.prototype.clearZeroDegreeMembers = function () {
     }
   });
 };
-
 CoSELayout.prototype.repopulateCompounds = function () {
   var _this = this;
-
   var _loop = function _loop() {
-    lCompoundNode = _this.compoundOrder[i];
-    id = lCompoundNode.id;
-    horizontalMargin = lCompoundNode.paddingLeft;
-    verticalMargin = lCompoundNode.paddingTop;
-    labelMarginLeft = lCompoundNode.labelMarginLeft;
-    labelMarginTop = lCompoundNode.labelMarginTop;
-
-
-    _this.adjustLocations(_this.tiledMemberPack[id], lCompoundNode.rect.x, lCompoundNode.rect.y, horizontalMargin, verticalMargin, labelMarginLeft, labelMarginTop);
-
-    var newGraph = _this.graphManager.add(_this.newGraph(), lCompoundNode);
-    _this.childGraphMap[lCompoundNode.id].forEach(function (node) {
-      newGraph.add(node);
-    });
-  };
-
+      lCompoundNode = _this.compoundOrder[i];
+      id = lCompoundNode.id;
+      horizontalMargin = lCompoundNode.paddingLeft;
+      verticalMargin = lCompoundNode.paddingTop;
+      labelMarginLeft = lCompoundNode.labelMarginLeft;
+      labelMarginTop = lCompoundNode.labelMarginTop;
+      _this.adjustLocations(_this.tiledMemberPack[id], lCompoundNode.rect.x, lCompoundNode.rect.y, horizontalMargin, verticalMargin, labelMarginLeft, labelMarginTop);
+      var newGraph = _this.graphManager.add(_this.newGraph(), lCompoundNode);
+      _this.childGraphMap[lCompoundNode.id].forEach(function (node) {
+        newGraph.add(node);
+      });
+    },
+    lCompoundNode,
+    id,
+    horizontalMargin,
+    verticalMargin,
+    labelMarginLeft,
+    labelMarginTop;
   for (var i = this.compoundOrder.length - 1; i >= 0; i--) {
-    var lCompoundNode;
-    var id;
-    var horizontalMargin;
-    var verticalMargin;
-    var labelMarginLeft;
-    var labelMarginTop;
-
     _loop();
   }
 };
-
 CoSELayout.prototype.repopulateZeroDegreeMembers = function () {
   var self = this;
   var tiledPack = this.tiledZeroDegreePack;
-
   Object.keys(tiledPack).forEach(function (id) {
     var compoundNode = self.idToDummyNode[id]; // Get the dummy compound by its id
     var horizontalMargin = compoundNode.paddingLeft;
@@ -1855,7 +1684,6 @@ CoSELayout.prototype.repopulateZeroDegreeMembers = function () {
     self.adjustLocations(tiledPack[id], compoundNode.rect.x, compoundNode.rect.y, horizontalMargin, verticalMargin, labelMarginLeft, labelMarginTop);
   });
 };
-
 CoSELayout.prototype.getToBeTiled = function (node) {
   var id = node.id;
   //firstly check the previous results
@@ -1869,13 +1697,11 @@ CoSELayout.prototype.getToBeTiled = function (node) {
     this.toBeTiled[id] = false;
     return false;
   }
-
   var children = childGraph.getNodes(); // Get the children nodes
 
   //a compound node is not to be tiled if all of its compound children are not to be tiled
   for (var i = 0; i < children.length; i++) {
     var theChild = children[i];
-
     if (this.getNodeDegree(theChild) > 0) {
       this.toBeTiled[id] = false;
       return false;
@@ -1886,7 +1712,6 @@ CoSELayout.prototype.getToBeTiled = function (node) {
       this.toBeTiled[theChild.id] = false;
       continue;
     }
-
     if (!this.getToBeTiled(theChild)) {
       this.toBeTiled[id] = false;
       return false;
@@ -1925,12 +1750,10 @@ CoSELayout.prototype.getNodeDegreeWithChildren = function (node) {
   }
   return degree;
 };
-
 CoSELayout.prototype.performDFSOnCompounds = function () {
   this.compoundOrder = [];
   this.fillCompexOrderByDFS(this.graphManager.getRoot().getNodes());
 };
-
 CoSELayout.prototype.fillCompexOrderByDFS = function (children) {
   for (var i = 0; i < children.length; i++) {
     var child = children[i];
@@ -1949,39 +1772,29 @@ CoSELayout.prototype.fillCompexOrderByDFS = function (children) {
 CoSELayout.prototype.adjustLocations = function (organization, x, y, compoundHorizontalMargin, compoundVerticalMargin, compoundLabelMarginLeft, compoundLabelMarginTop) {
   x += compoundHorizontalMargin + compoundLabelMarginLeft;
   y += compoundVerticalMargin + compoundLabelMarginTop;
-
   var left = x;
-
   for (var i = 0; i < organization.rows.length; i++) {
     var row = organization.rows[i];
     x = left;
     var maxHeight = 0;
-
     for (var j = 0; j < row.length; j++) {
       var lnode = row[j];
-
       lnode.rect.x = x; // + lnode.rect.width / 2;
       lnode.rect.y = y; // + lnode.rect.height / 2;
 
       x += lnode.rect.width + organization.horizontalPadding;
-
       if (lnode.rect.height > maxHeight) maxHeight = lnode.rect.height;
     }
-
     y += maxHeight + organization.verticalPadding;
   }
 };
-
 CoSELayout.prototype.tileCompoundMembers = function (childGraphMap, idToNode) {
   var self = this;
   this.tiledMemberPack = [];
-
   Object.keys(childGraphMap).forEach(function (id) {
     // Get the compound node
     var compoundNode = idToNode[id];
-
     self.tiledMemberPack[id] = self.tileNodes(childGraphMap[id], compoundNode.paddingLeft + compoundNode.paddingRight);
-
     compoundNode.rect.width = self.tiledMemberPack[id].width;
     compoundNode.rect.height = self.tiledMemberPack[id].height;
     compoundNode.setCenter(self.tiledMemberPack[id].centerX, self.tiledMemberPack[id].centerY);
@@ -1994,10 +1807,8 @@ CoSELayout.prototype.tileCompoundMembers = function (childGraphMap, idToNode) {
 
     // Update compound bounds considering its label properties and set label margins for left and top
     if (CoSEConstants.NODE_DIMENSIONS_INCLUDE_LABELS) {
-
       var width = compoundNode.rect.width;
       var height = compoundNode.rect.height;
-
       if (compoundNode.labelWidth) {
         if (compoundNode.labelPosHorizontal == "left") {
           compoundNode.rect.x -= compoundNode.labelWidth;
@@ -2011,7 +1822,6 @@ CoSELayout.prototype.tileCompoundMembers = function (childGraphMap, idToNode) {
           compoundNode.setWidth(width + compoundNode.labelWidth);
         }
       }
-
       if (compoundNode.labelHeight) {
         if (compoundNode.labelPosVertical == "top") {
           compoundNode.rect.y -= compoundNode.labelHeight;
@@ -2028,11 +1838,9 @@ CoSELayout.prototype.tileCompoundMembers = function (childGraphMap, idToNode) {
     }
   });
 };
-
 CoSELayout.prototype.tileNodes = function (nodes, minWidth) {
   var horizontalOrg = this.tileNodesByFavoringDim(nodes, minWidth, true);
   var verticalOrg = this.tileNodesByFavoringDim(nodes, minWidth, false);
-
   var horizontalRatio = this.getOrgRatio(horizontalOrg);
   var verticalRatio = this.getOrgRatio(verticalOrg);
   var bestOrg;
@@ -2044,7 +1852,6 @@ CoSELayout.prototype.tileNodes = function (nodes, minWidth) {
   } else {
     bestOrg = horizontalOrg;
   }
-
   return bestOrg;
 };
 
@@ -2091,14 +1898,12 @@ CoSELayout.prototype.calcIdealRowWidth = function (members, favorHorizontalDim) 
 
   // sum of the height of all members
   var totalHeight = 0;
-
   var maxWidth = 0;
 
   // traverse all members to calculate total width and total height and get the maximum members width
   members.forEach(function (node) {
     totalWidth += node.getWidth();
     totalHeight += node.getHeight();
-
     if (node.getWidth() > maxWidth) {
       maxWidth = node.getWidth();
     }
@@ -2121,7 +1926,6 @@ CoSELayout.prototype.calcIdealRowWidth = function (members, favorHorizontalDim) 
   var horizontalCountDouble = (horizontalPadding - verticalPadding + Math.sqrt(delta)) / (2 * (averageWidth + horizontalPadding));
   // round the calculated horizontal count up or down according to the favored dimension
   var horizontalCount;
-
   if (favorHorizontalDim) {
     horizontalCount = Math.ceil(horizontalCountDouble);
     // if horizontalCount count is not a float value then both of rounding to floor and ceil
@@ -2148,7 +1952,6 @@ CoSELayout.prototype.calcIdealRowWidth = function (members, favorHorizontalDim) 
   // return the ideal row width1
   return idealWidth;
 };
-
 CoSELayout.prototype.tileNodesByFavoringDim = function (nodes, minWidth, favorHorizontalDim) {
   var verticalPadding = CoSEConstants.TILING_PADDING_VERTICAL;
   var horizontalPadding = CoSEConstants.TILING_PADDING_HORIZONTAL;
@@ -2158,21 +1961,19 @@ CoSELayout.prototype.tileNodesByFavoringDim = function (nodes, minWidth, favorHo
     rowWidth: [],
     rowHeight: [],
     width: 0,
-    height: minWidth, // assume minHeight equals to minWidth
+    height: minWidth,
+    // assume minHeight equals to minWidth
     verticalPadding: verticalPadding,
     horizontalPadding: horizontalPadding,
     centerX: 0,
     centerY: 0
   };
-
   if (tilingCompareBy) {
     organization.idealRowWidth = this.calcIdealRowWidth(nodes, favorHorizontalDim);
   }
-
   var getNodeArea = function getNodeArea(n) {
     return n.rect.width * n.rect.height;
   };
-
   var areaCompareFcn = function areaCompareFcn(n1, n2) {
     return getNodeArea(n2) - getNodeArea(n1);
   };
@@ -2192,18 +1993,15 @@ CoSELayout.prototype.tileNodesByFavoringDim = function (nodes, minWidth, favorHo
   var sumCenterY = 0;
   for (var i = 0; i < nodes.length; i++) {
     var lNode = nodes[i];
-
     sumCenterX += lNode.getCenterX();
     sumCenterY += lNode.getCenterY();
   }
-
   organization.centerX = sumCenterX / nodes.length;
   organization.centerY = sumCenterY / nodes.length;
 
   // Create the organization -> tile members
   for (var i = 0; i < nodes.length; i++) {
     var lNode = nodes[i];
-
     if (organization.rows.length == 0) {
       this.insertNodeToRow(organization, lNode, 0, minWidth);
     } else if (this.canAddHorizontal(organization, lNode.rect.width, lNode.rect.height)) {
@@ -2215,20 +2013,16 @@ CoSELayout.prototype.tileNodesByFavoringDim = function (nodes, minWidth, favorHo
     } else {
       this.insertNodeToRow(organization, lNode, organization.rows.length, minWidth);
     }
-
     this.shiftToLastRow(organization);
   }
-
   return organization;
 };
-
 CoSELayout.prototype.insertNodeToRow = function (organization, node, rowIndex, minWidth) {
   var minCompoundSize = minWidth;
 
   // Add new row if needed
   if (rowIndex == organization.rows.length) {
     var secondDimension = [];
-
     organization.rows.push(secondDimension);
     organization.rowWidth.push(minCompoundSize);
     organization.rowHeight.push(0);
@@ -2236,11 +2030,9 @@ CoSELayout.prototype.insertNodeToRow = function (organization, node, rowIndex, m
 
   // Update row width
   var w = organization.rowWidth[rowIndex] + node.rect.width;
-
   if (organization.rows[rowIndex].length > 0) {
     w += organization.horizontalPadding;
   }
-
   organization.rowWidth[rowIndex] = w;
   // Update compound width
   if (organization.width < w) {
@@ -2250,14 +2042,12 @@ CoSELayout.prototype.insertNodeToRow = function (organization, node, rowIndex, m
   // Update height
   var h = node.rect.height;
   if (rowIndex > 0) h += organization.verticalPadding;
-
   var extraHeight = 0;
   if (h > organization.rowHeight[rowIndex]) {
     extraHeight = organization.rowHeight[rowIndex];
     organization.rowHeight[rowIndex] = h;
     extraHeight = organization.rowHeight[rowIndex] - extraHeight;
   }
-
   organization.height += extraHeight;
 
   // Insert node
@@ -2268,7 +2058,6 @@ CoSELayout.prototype.insertNodeToRow = function (organization, node, rowIndex, m
 CoSELayout.prototype.getShortestRowIndex = function (organization) {
   var r = -1;
   var min = Number.MAX_VALUE;
-
   for (var i = 0; i < organization.rows.length; i++) {
     if (organization.rowWidth[i] < min) {
       r = i;
@@ -2282,15 +2071,12 @@ CoSELayout.prototype.getShortestRowIndex = function (organization) {
 CoSELayout.prototype.getLongestRowIndex = function (organization) {
   var r = -1;
   var max = Number.MIN_VALUE;
-
   for (var i = 0; i < organization.rows.length; i++) {
-
     if (organization.rowWidth[i] > max) {
       r = i;
       max = organization.rowWidth[i];
     }
   }
-
   return r;
 };
 
@@ -2299,7 +2085,6 @@ CoSELayout.prototype.getLongestRowIndex = function (organization) {
 * the aspect ratio(1) or not.
 */
 CoSELayout.prototype.canAddHorizontal = function (organization, extraWidth, extraHeight) {
-
   // if there is an ideal row width specified use it instead of checking the aspect ratio
   if (organization.idealRowWidth) {
     var lastRowIndex = organization.rows.length - 1;
@@ -2308,24 +2093,18 @@ CoSELayout.prototype.canAddHorizontal = function (organization, extraWidth, extr
     // check and return if ideal row width will be exceed if the node is added to the row
     return lastRowWidth + extraWidth + organization.horizontalPadding <= organization.idealRowWidth;
   }
-
   var sri = this.getShortestRowIndex(organization);
-
   if (sri < 0) {
     return true;
   }
-
   var min = organization.rowWidth[sri];
-
   if (min + organization.horizontalPadding + extraWidth <= organization.width) return true;
-
   var hDiff = 0;
 
   // Adding to an existing row
   if (organization.rowHeight[sri] < extraHeight) {
     if (sri > 0) hDiff = extraHeight + organization.verticalPadding - organization.rowHeight[sri];
   }
-
   var add_to_row_ratio;
   if (organization.width - min >= extraWidth + organization.horizontalPadding) {
     add_to_row_ratio = (organization.height + hDiff) / (min + extraWidth + organization.horizontalPadding);
@@ -2341,11 +2120,8 @@ CoSELayout.prototype.canAddHorizontal = function (organization, extraWidth, extr
   } else {
     add_new_row_ratio = (organization.height + hDiff) / organization.width;
   }
-
   if (add_new_row_ratio < 1) add_new_row_ratio = 1 / add_new_row_ratio;
-
   if (add_to_row_ratio < 1) add_to_row_ratio = 1 / add_to_row_ratio;
-
   return add_to_row_ratio < add_new_row_ratio;
 };
 
@@ -2356,7 +2132,6 @@ CoSELayout.prototype.shiftToLastRow = function (organization) {
   var last = organization.rowWidth.length - 1;
   var row = organization.rows[longest];
   var node = row[row.length - 1];
-
   var diff = node.width + organization.horizontalPadding;
 
   // Check if there is enough space on the last row
@@ -2366,7 +2141,6 @@ CoSELayout.prototype.shiftToLastRow = function (organization) {
 
     // Push it to the last row
     organization.rows[last].push(node);
-
     organization.rowWidth[longest] = organization.rowWidth[longest] - diff;
     organization.rowWidth[last] = organization.rowWidth[last] + diff;
     organization.width = organization.rowWidth[instance.getLongestRowIndex(organization)];
@@ -2377,19 +2151,14 @@ CoSELayout.prototype.shiftToLastRow = function (organization) {
       if (row[i].height > maxHeight) maxHeight = row[i].height;
     }
     if (longest > 0) maxHeight += organization.verticalPadding;
-
     var prevTotal = organization.rowHeight[longest] + organization.rowHeight[last];
-
     organization.rowHeight[longest] = maxHeight;
     if (organization.rowHeight[last] < node.height + organization.verticalPadding) organization.rowHeight[last] = node.height + organization.verticalPadding;
-
     var finalTotal = organization.rowHeight[longest] + organization.rowHeight[last];
     organization.height += finalTotal - prevTotal;
-
     this.shiftToLastRow(organization);
   }
 };
-
 CoSELayout.prototype.tilingPreLayout = function () {
   if (CoSEConstants.TILE) {
     // Find zero degree nodes and create a compound for each level
@@ -2400,7 +2169,6 @@ CoSELayout.prototype.tilingPreLayout = function () {
     this.clearZeroDegreeMembers();
   }
 };
-
 CoSELayout.prototype.tilingPostLayout = function () {
   if (CoSEConstants.TILE) {
     this.repopulateZeroDegreeMembers();
@@ -2416,12 +2184,10 @@ CoSELayout.prototype.reduceTrees = function () {
   var prunedNodesAll = [];
   var containsLeaf = true;
   var node;
-
   while (containsLeaf) {
     var allNodes = this.graphManager.getAllNodes();
     var prunedNodesInStepTemp = [];
     containsLeaf = false;
-
     for (var i = 0; i < allNodes.length; i++) {
       node = allNodes[i];
       // NEW
@@ -2458,17 +2224,13 @@ CoSELayout.prototype.reduceTrees = function () {
 CoSELayout.prototype.growTree = function (prunedNodesAll) {
   var lengthOfPrunedNodesInStep = prunedNodesAll.length;
   var prunedNodesInStep = prunedNodesAll[lengthOfPrunedNodesInStep - 1];
-
   var nodeData;
   for (var i = 0; i < prunedNodesInStep.length; i++) {
     nodeData = prunedNodesInStep[i];
-
     this.findPlaceforPrunedNode(nodeData);
-
     nodeData[2].add(nodeData[0]);
     nodeData[2].add(nodeData[1], nodeData[1].source, nodeData[1].target);
   }
-
   prunedNodesAll.splice(prunedNodesAll.length - 1, 1);
   this.graphManager.resetAllNodes();
   this.graphManager.resetAllEdges();
@@ -2476,7 +2238,6 @@ CoSELayout.prototype.growTree = function (prunedNodesAll) {
 
 // Find an appropriate position to replace pruned node, this method can be improved
 CoSELayout.prototype.findPlaceforPrunedNode = function (nodeData) {
-
   var gridForPrunedNode;
   var nodeToConnect;
   var prunedNode = nodeData[0];
@@ -2485,7 +2246,6 @@ CoSELayout.prototype.findPlaceforPrunedNode = function (nodeData) {
   } else {
     nodeToConnect = nodeData[1].source;
   }
-
   if (CoSEConstants.PURE_INCREMENTAL) {
     prunedNode.setCenter(nodeToConnect.getCenterX() + nodeData[3].getWidth(), nodeToConnect.getCenterY() + nodeData[3].getHeight());
   } else {
@@ -2493,13 +2253,11 @@ CoSELayout.prototype.findPlaceforPrunedNode = function (nodeData) {
     var finishGridX = nodeToConnect.finishX;
     var startGridY = nodeToConnect.startY;
     var finishGridY = nodeToConnect.finishY;
-
     var upNodeCount = 0;
     var downNodeCount = 0;
     var rightNodeCount = 0;
     var leftNodeCount = 0;
     var controlRegions = [upNodeCount, rightNodeCount, downNodeCount, leftNodeCount];
-
     if (startGridY > 0) {
       for (var i = startGridX; i <= finishGridX; i++) {
         controlRegions[0] += this.grid[i][startGridY - 1].length + this.grid[i][startGridY].length - 1;
@@ -2532,7 +2290,6 @@ CoSELayout.prototype.findPlaceforPrunedNode = function (nodeData) {
         minCount++;
       }
     }
-
     if (minCount == 3 && min == 0) {
       if (controlRegions[0] == 0 && controlRegions[1] == 0 && controlRegions[2] == 0) {
         gridForPrunedNode = 1;
@@ -2589,7 +2346,6 @@ CoSELayout.prototype.findPlaceforPrunedNode = function (nodeData) {
     } else {
       gridForPrunedNode = minIndex;
     }
-
     if (gridForPrunedNode == 0) {
       prunedNode.setCenter(nodeToConnect.getCenterX(), nodeToConnect.getCenterY() - nodeToConnect.getHeight() / 2 - FDLayoutConstants.DEFAULT_EDGE_LENGTH - prunedNode.getHeight() / 2);
     } else if (gridForPrunedNode == 1) {
@@ -2601,7 +2357,6 @@ CoSELayout.prototype.findPlaceforPrunedNode = function (nodeData) {
     }
   }
 };
-
 module.exports = CoSELayout;
 
 /***/ }),
@@ -2614,7 +2369,6 @@ module.exports = CoSELayout;
 var FDLayoutNode = (__webpack_require__(730).FDLayoutNode);
 var IMath = (__webpack_require__(730).IMath);
 var RandomSeed = (__webpack_require__(730).RandomSeed);
-
 function CoSENode(gm, loc, size, vNode) {
   FDLayoutNode.call(this, gm, loc, size, vNode);
   this.boundaryGraph = null;
@@ -2622,34 +2376,26 @@ function CoSENode(gm, loc, size, vNode) {
   this.last = null;
   this.iterationCountAtCorner = 0;
 }
-
 CoSENode.prototype = Object.create(FDLayoutNode.prototype);
 for (var prop in FDLayoutNode) {
   CoSENode[prop] = FDLayoutNode[prop];
 }
-
 CoSENode.prototype.clearForceX = function () {
   this.springForceX = 0;
   this.repulsionForceX = 0;
   this.gravitationForceX = 0;
 };
-
 CoSENode.prototype.clearForceY = function () {
   this.springForceY = 0;
   this.repulsionForceY = 0;
   this.gravitationForceY = 0;
 };
-
 CoSENode.prototype.putRandomlyOnBoundary = function (minX, maxX, minY, maxY) {
   var width = maxX - minX;
   var height = maxY - minY;
-
   var perimeter = 2 * (width + height);
   var r = RandomSeed.nextDouble() * perimeter;
-
-  var x = void 0,
-      y = void 0;
-
+  var x, y;
   if (r < width) {
     x = minX + r;
     y = minY;
@@ -2665,16 +2411,12 @@ CoSENode.prototype.putRandomlyOnBoundary = function (minX, maxX, minY, maxY) {
   }
   this.setCenter(x, y);
 };
-
 CoSENode.prototype.putFixedPositionOnBoundary = function (minX, maxX, minY, maxY) {
   var width = maxX - minX;
   var height = maxY - minY;
   var location = this.fixedPosition.location ? this.fixedPosition.location : 'top';
   var T = this.fixedPosition.T ? this.fixedPosition.T : 0.5;
-
-  var x = void 0,
-      y = void 0;
-
+  var x, y;
   switch (location) {
     case 'top':
       x = minX + width * T;
@@ -2712,17 +2454,13 @@ CoSENode.prototype.putFixedPositionOnBoundary = function (minX, maxX, minY, maxY
       x = minX + width * T;
       y = minY;
   }
-
   this.setCenter(x, y);
 };
-
 CoSENode.prototype.location = function () {
   var graph = this.boundaryGraph;
   if (!graph) return 'none';
-
   var x = this.getCenterX();
   var y = this.getCenterY();
-
   var left = graph.getLeft();
   var right = graph.getRight();
   var top = graph.getTop();
@@ -2746,10 +2484,8 @@ CoSENode.prototype.location = function () {
   if (onBottom) return 'bottom';
   if (onLeft) return 'left';
   if (onRight) return 'right';
-
   return 'none';
 };
-
 CoSENode.prototype.calculateDisplacement = function () {
   if (this.boundaryGraph && this.fixedPosition) {
     this.displacementX = 0;
@@ -2764,30 +2500,23 @@ CoSENode.prototype.calculateDisplacement = function () {
       this.displacementX += layout.coolingFactor * (this.springForceX + this.repulsionForceX + this.gravitationForceX) / this.noOfChildren;
       this.displacementY += layout.coolingFactor * (this.springForceY + this.repulsionForceY + this.gravitationForceY) / this.noOfChildren;
     }
-
     if (Math.abs(this.displacementX) > layout.coolingFactor * layout.maxNodeDisplacement) {
       this.displacementX = layout.coolingFactor * layout.maxNodeDisplacement * IMath.sign(this.displacementX);
     }
-
     if (Math.abs(this.displacementY) > layout.coolingFactor * layout.maxNodeDisplacement) {
       this.displacementY = layout.coolingFactor * layout.maxNodeDisplacement * IMath.sign(this.displacementY);
     }
   }
-
   if (this.boundaryGraph) {
     var graph = this.boundaryGraph;
-
     var left = graph.getLeft();
     var right = graph.getRight();
     var top = graph.getTop();
     var bottom = graph.getBottom();
-
     var x = this.getCenterX();
     var y = this.getCenterY();
-
     var targetX = x + this.displacementX;
     var targetY = y + this.displacementY;
-
     var newX = targetX;
     var newY = targetY;
 
@@ -2809,7 +2538,6 @@ CoSENode.prototype.calculateDisplacement = function () {
     var distToRight = Math.abs(newX - right);
     var distToTop = Math.abs(newY - top);
     var distToBottom = Math.abs(newY - bottom);
-
     var minDistX = Math.min(distToLeft, distToRight);
     var minDistY = Math.min(distToTop, distToBottom);
 
@@ -2821,7 +2549,6 @@ CoSENode.prototype.calculateDisplacement = function () {
         newY = distToTop < distToBottom ? top : bottom;
       }
     }
-
     this.displacementX = newX - x;
     this.displacementY = newY - y;
   }
@@ -2831,10 +2558,8 @@ CoSENode.prototype.calculateDisplacement = function () {
     this.propogateDisplacementToChildren(this.displacementX, this.displacementY);
   }
 };
-
 CoSENode.prototype.propogateDisplacementToChildren = function (dX, dY) {
   var nodes = this.child.getNodes();
-
   var node;
   for (var i = 0; i < nodes.length; i++) {
     node = nodes[i];
@@ -2849,17 +2574,14 @@ CoSENode.prototype.propogateDisplacementToChildren = function (dX, dY) {
     }
   }
 };
-
 CoSENode.prototype.move = function () {
   var layout = this.graphManager.getLayout();
 
   // a simple node or an empty compound node, move it
   if (this.child == null || this.child.getNodes().length == 0) {
     this.moveBy(this.displacementX, this.displacementY);
-
     layout.totalDisplacement += Math.abs(this.displacementX) + Math.abs(this.displacementY);
   }
-
   this.springForceX = 0;
   this.springForceY = 0;
   this.repulsionForceX = 0;
@@ -2869,35 +2591,27 @@ CoSENode.prototype.move = function () {
   this.displacementX = 0;
   this.displacementY = 0;
 };
-
 CoSENode.prototype.setPred1 = function (pred1) {
   this.pred1 = pred1;
 };
-
 CoSENode.prototype.getPred1 = function () {
   return pred1;
 };
-
 CoSENode.prototype.getPred2 = function () {
   return pred2;
 };
-
 CoSENode.prototype.setNext = function (next) {
   this.next = next;
 };
-
 CoSENode.prototype.getNext = function () {
   return next;
 };
-
 CoSENode.prototype.setProcessed = function (processed) {
   this.processed = processed;
 };
-
 CoSENode.prototype.isProcessed = function () {
   return processed;
 };
-
 module.exports = CoSENode;
 
 /***/ }),
@@ -2907,15 +2621,17 @@ module.exports = CoSENode;
 
 
 
-function _toConsumableArray(arr) { if (Array.isArray(arr)) { for (var i = 0, arr2 = Array(arr.length); i < arr.length; i++) { arr2[i] = arr[i]; } return arr2; } else { return Array.from(arr); } }
-
+function _toConsumableArray(r) { var a = _iterableToArray(r); return a === r ? _arrayLikeToArray(r) : a || _unsupportedIterableToArray(r) || _nonIterableSpread(); }
+function _nonIterableSpread() { throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
+function _iterableToArray(r) { var e = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (Array.isArray(r) && (null == e || e === ("undefined" != typeof Symbol && [][Symbol.iterator]) || e === []["@@iterator"])) return r; if (null != e) { for (var t, o = [], a = e.call(r); !(t = a.next()).done;) o.push(t.value); return o; } }
+function _createForOfIteratorHelper(r, e) { var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"]; if (!t) { if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) { t && (r = t); var _n = 0, F = function F() {}; return { s: F, n: function n() { return _n >= r.length ? { done: !0 } : { done: !1, value: r[_n++] }; }, e: function e(r) { throw r; }, f: F }; } throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); } var o, a = !0, u = !1; return { s: function s() { t = t.call(r); }, n: function n() { var r = t.next(); return a = r.done, r; }, e: function e(r) { u = !0, o = r; }, f: function f() { try { a || null == t["return"] || t["return"](); } finally { if (u) throw o; } } }; }
+function _unsupportedIterableToArray(r, a) { if (r) { if ("string" == typeof r) return _arrayLikeToArray(r, a); var t = {}.toString.call(r).slice(8, -1); return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0; } }
+function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
 var CoSEConstants = __webpack_require__(806);
 var LinkedList = (__webpack_require__(730).LinkedList);
 var Matrix = (__webpack_require__(730).Matrix);
 var SVD = (__webpack_require__(730).SVD);
-
 function ConstraintHandler() {}
-
 ConstraintHandler.handleConstraints = function (layout) {
   //  let layout = this.graphManager.getLayout();
 
@@ -2924,12 +2640,10 @@ ConstraintHandler.handleConstraints = function (layout) {
   constraints.fixedNodeConstraint = layout.constraints.fixedNodeConstraint;
   constraints.alignmentConstraint = layout.constraints.alignmentConstraint;
   constraints.relativePlacementConstraint = layout.constraints.relativePlacementConstraint;
-
   var idToNodeMap = new Map();
   var nodeIndexes = new Map();
   var xCoords = [];
   var yCoords = [];
-
   var allNodes = layout.getAllNodes();
   var index = 0;
   // fill index map and coordinates
@@ -2960,7 +2674,10 @@ ConstraintHandler.handleConstraints = function (layout) {
 
   // calculate difference between two position objects
   var calculatePositionDiff = function calculatePositionDiff(pos1, pos2) {
-    return { x: pos1.x - pos2.x, y: pos1.y - pos2.y };
+    return {
+      x: pos1.x - pos2.x,
+      y: pos1.y - pos2.y
+    };
   };
 
   // calculate average position of the nodes
@@ -2971,8 +2688,10 @@ ConstraintHandler.handleConstraints = function (layout) {
       xPosSum += xCoords[nodeIndexes.get(nodeId)];
       yPosSum += yCoords[nodeIndexes.get(nodeId)];
     });
-
-    return { x: xPosSum / nodeIdSet.size, y: yPosSum / nodeIdSet.size };
+    return {
+      x: xPosSum / nodeIdSet.size,
+      y: yPosSum / nodeIdSet.size
+    };
   };
 
   // find an appropriate positioning for the nodes in a given graph according to relative placement constraints
@@ -2980,41 +2699,26 @@ ConstraintHandler.handleConstraints = function (layout) {
   // graph: dag to be evaluated, direction: "horizontal" or "vertical", 
   // fixedNodes: set of fixed nodes to consider during evaluation, dummyPositions: appropriate coordinates of the dummy nodes  
   var findAppropriatePositionForRelativePlacement = function findAppropriatePositionForRelativePlacement(graph, direction, fixedNodes, dummyPositions, componentSources) {
-
     // find union of two sets
     function setUnion(setA, setB) {
       var union = new Set(setA);
-      var _iteratorNormalCompletion = true;
-      var _didIteratorError = false;
-      var _iteratorError = undefined;
-
+      var _iterator = _createForOfIteratorHelper(setB),
+        _step;
       try {
-        for (var _iterator = setB[Symbol.iterator](), _step; !(_iteratorNormalCompletion = (_step = _iterator.next()).done); _iteratorNormalCompletion = true) {
+        for (_iterator.s(); !(_step = _iterator.n()).done;) {
           var elem = _step.value;
-
           union.add(elem);
         }
       } catch (err) {
-        _didIteratorError = true;
-        _iteratorError = err;
+        _iterator.e(err);
       } finally {
-        try {
-          if (!_iteratorNormalCompletion && _iterator.return) {
-            _iterator.return();
-          }
-        } finally {
-          if (_didIteratorError) {
-            throw _iteratorError;
-          }
-        }
+        _iterator.f();
       }
-
       return union;
     }
 
     // find indegree count for each node
     var inDegrees = new Map();
-
     graph.forEach(function (value, key) {
       inDegrees.set(key, 0);
     });
@@ -3023,7 +2727,6 @@ ConstraintHandler.handleConstraints = function (layout) {
         inDegrees.set(adjacent.id, inDegrees.get(adjacent.id) + 1);
       });
     });
-
     var positionMap = new Map(); // keeps the position for each node
     var pastMap = new Map(); // keeps the predecessors(past) of a node
     var queue = new LinkedList();
@@ -3089,14 +2792,13 @@ ConstraintHandler.handleConstraints = function (layout) {
     }
 
     // calculate positions of the nodes
-
     var _loop = function _loop() {
       var currentNode = queue.shift();
       var neighbors = graph.get(currentNode);
       neighbors.forEach(function (neighbor) {
         if (positionMap.get(neighbor.id) < positionMap.get(currentNode) + neighbor.gap) {
           if (fixedNodes && fixedNodes.has(neighbor.id)) {
-            var fixedPosition = void 0;
+            var fixedPosition;
             if (direction == "horizontal") {
               fixedPosition = nodeIndexes.has(neighbor.id) ? xCoords[nodeIndexes.get(neighbor.id)] : dummyPositions.get(neighbor.id);
             } else {
@@ -3122,7 +2824,6 @@ ConstraintHandler.handleConstraints = function (layout) {
         }
       });
     };
-
     while (queue.length != 0) {
       _loop();
     }
@@ -3131,49 +2832,34 @@ ConstraintHandler.handleConstraints = function (layout) {
     if (fixedNodes) {
       // find indegree count for each node
       var sinkNodes = new Set();
-
       graph.forEach(function (value, key) {
         if (value.length == 0) {
           sinkNodes.add(key);
         }
       });
-
       var _components = [];
       pastMap.forEach(function (value, key) {
         if (sinkNodes.has(key)) {
           var isFixedComponent = false;
-          var _iteratorNormalCompletion2 = true;
-          var _didIteratorError2 = false;
-          var _iteratorError2 = undefined;
-
+          var _iterator2 = _createForOfIteratorHelper(value),
+            _step2;
           try {
-            for (var _iterator2 = value[Symbol.iterator](), _step2; !(_iteratorNormalCompletion2 = (_step2 = _iterator2.next()).done); _iteratorNormalCompletion2 = true) {
+            for (_iterator2.s(); !(_step2 = _iterator2.n()).done;) {
               var nodeId = _step2.value;
-
               if (fixedNodes.has(nodeId)) {
                 isFixedComponent = true;
               }
             }
           } catch (err) {
-            _didIteratorError2 = true;
-            _iteratorError2 = err;
+            _iterator2.e(err);
           } finally {
-            try {
-              if (!_iteratorNormalCompletion2 && _iterator2.return) {
-                _iterator2.return();
-              }
-            } finally {
-              if (_didIteratorError2) {
-                throw _iteratorError2;
-              }
-            }
+            _iterator2.f();
           }
-
           if (!isFixedComponent) {
             var isExist = false;
-            var existAt = void 0;
+            var existAt;
             _components.forEach(function (component, index) {
-              if (component.has([].concat(_toConsumableArray(value))[0])) {
+              if (component.has(_toConsumableArray(value)[0])) {
                 isExist = true;
                 existAt = index;
               }
@@ -3188,21 +2874,16 @@ ConstraintHandler.handleConstraints = function (layout) {
           }
         }
       });
-
       _components.forEach(function (component, index) {
         var minBefore = Number.POSITIVE_INFINITY;
         var minAfter = Number.POSITIVE_INFINITY;
         var maxBefore = Number.NEGATIVE_INFINITY;
         var maxAfter = Number.NEGATIVE_INFINITY;
-
-        var _iteratorNormalCompletion3 = true;
-        var _didIteratorError3 = false;
-        var _iteratorError3 = undefined;
-
+        var _iterator3 = _createForOfIteratorHelper(component),
+          _step3;
         try {
-          for (var _iterator3 = component[Symbol.iterator](), _step3; !(_iteratorNormalCompletion3 = (_step3 = _iterator3.next()).done); _iteratorNormalCompletion3 = true) {
+          for (_iterator3.s(); !(_step3 = _iterator3.n()).done;) {
             var nodeId = _step3.value;
-
             var posBefore = void 0;
             if (direction == "horizontal") {
               posBefore = nodeIndexes.has(nodeId) ? xCoords[nodeIndexes.get(nodeId)] : dummyPositions.get(nodeId);
@@ -3224,49 +2905,25 @@ ConstraintHandler.handleConstraints = function (layout) {
             }
           }
         } catch (err) {
-          _didIteratorError3 = true;
-          _iteratorError3 = err;
+          _iterator3.e(err);
         } finally {
-          try {
-            if (!_iteratorNormalCompletion3 && _iterator3.return) {
-              _iterator3.return();
-            }
-          } finally {
-            if (_didIteratorError3) {
-              throw _iteratorError3;
-            }
-          }
+          _iterator3.f();
         }
-
         var diff = (minBefore + maxBefore) / 2 - (minAfter + maxAfter) / 2;
-
-        var _iteratorNormalCompletion4 = true;
-        var _didIteratorError4 = false;
-        var _iteratorError4 = undefined;
-
+        var _iterator4 = _createForOfIteratorHelper(component),
+          _step4;
         try {
-          for (var _iterator4 = component[Symbol.iterator](), _step4; !(_iteratorNormalCompletion4 = (_step4 = _iterator4.next()).done); _iteratorNormalCompletion4 = true) {
+          for (_iterator4.s(); !(_step4 = _iterator4.n()).done;) {
             var _nodeId = _step4.value;
-
             positionMap.set(_nodeId, positionMap.get(_nodeId) + diff);
           }
         } catch (err) {
-          _didIteratorError4 = true;
-          _iteratorError4 = err;
+          _iterator4.e(err);
         } finally {
-          try {
-            if (!_iteratorNormalCompletion4 && _iterator4.return) {
-              _iterator4.return();
-            }
-          } finally {
-            if (_didIteratorError4) {
-              throw _iteratorError4;
-            }
-          }
+          _iterator4.f();
         }
       });
     }
-
     return positionMap;
   };
 
@@ -3275,10 +2932,9 @@ ConstraintHandler.handleConstraints = function (layout) {
   var applyReflectionForRelativePlacement = function applyReflectionForRelativePlacement(relativePlacementConstraints) {
     // variables to count votes
     var reflectOnY = 0,
-        notReflectOnY = 0;
+      notReflectOnY = 0;
     var reflectOnX = 0,
-        notReflectOnX = 0;
-
+      notReflectOnX = 0;
     relativePlacementConstraints.forEach(function (constraint) {
       if (constraint.left) {
         xCoords[nodeIndexes.get(constraint.left)] - xCoords[nodeIndexes.get(constraint.right)] >= 0 ? reflectOnY++ : notReflectOnY++;
@@ -3286,7 +2942,6 @@ ConstraintHandler.handleConstraints = function (layout) {
         yCoords[nodeIndexes.get(constraint.top)] - yCoords[nodeIndexes.get(constraint.bottom)] >= 0 ? reflectOnX++ : notReflectOnX++;
       }
     });
-
     if (reflectOnY > notReflectOnY && reflectOnX > notReflectOnX) {
       for (var _i = 0; _i < nodeIndexes.size; _i++) {
         xCoords[_i] = -1 * xCoords[_i];
@@ -3310,18 +2965,16 @@ ConstraintHandler.handleConstraints = function (layout) {
     var queue = new LinkedList();
     var visited = new Set();
     var count = 0;
-
     graph.forEach(function (value, key) {
       if (!visited.has(key)) {
         components[count] = [];
-        var _currentNode = key;
-        queue.push(_currentNode);
-        visited.add(_currentNode);
-        components[count].push(_currentNode);
-
+        var currentNode = key;
+        queue.push(currentNode);
+        visited.add(currentNode);
+        components[count].push(currentNode);
         while (queue.length != 0) {
-          _currentNode = queue.shift();
-          var neighbors = graph.get(_currentNode);
+          currentNode = queue.shift();
+          var neighbors = graph.get(currentNode);
           neighbors.forEach(function (neighbor) {
             if (!visited.has(neighbor.id)) {
               queue.push(neighbor.id);
@@ -3339,35 +2992,37 @@ ConstraintHandler.handleConstraints = function (layout) {
   // return undirected version of given dag
   var dagToUndirected = function dagToUndirected(dag) {
     var undirected = new Map();
-
     dag.forEach(function (value, key) {
       undirected.set(key, []);
     });
-
     dag.forEach(function (value, key) {
       value.forEach(function (adjacent) {
         undirected.get(key).push(adjacent);
-        undirected.get(adjacent.id).push({ id: key, gap: adjacent.gap, direction: adjacent.direction });
+        undirected.get(adjacent.id).push({
+          id: key,
+          gap: adjacent.gap,
+          direction: adjacent.direction
+        });
       });
     });
-
     return undirected;
   };
 
   // return reversed (directions inverted) version of given dag
   var dagToReversed = function dagToReversed(dag) {
     var reversed = new Map();
-
     dag.forEach(function (value, key) {
       reversed.set(key, []);
     });
-
     dag.forEach(function (value, key) {
       value.forEach(function (adjacent) {
-        reversed.get(adjacent.id).push({ id: key, gap: adjacent.gap, direction: adjacent.direction });
+        reversed.get(adjacent.id).push({
+          id: key,
+          gap: adjacent.gap,
+          direction: adjacent.direction
+        });
       });
     });
-
     return reversed;
   };
 
@@ -3399,29 +3054,43 @@ ConstraintHandler.handleConstraints = function (layout) {
     constraints.relativePlacementConstraint.forEach(function (constraint) {
       if (constraint.left) {
         if (dag.has(constraint.left)) {
-          dag.get(constraint.left).push({ id: constraint.right, gap: constraint.gap, direction: "horizontal" });
+          dag.get(constraint.left).push({
+            id: constraint.right,
+            gap: constraint.gap,
+            direction: "horizontal"
+          });
         } else {
-          dag.set(constraint.left, [{ id: constraint.right, gap: constraint.gap, direction: "horizontal" }]);
+          dag.set(constraint.left, [{
+            id: constraint.right,
+            gap: constraint.gap,
+            direction: "horizontal"
+          }]);
         }
         if (!dag.has(constraint.right)) {
           dag.set(constraint.right, []);
         }
       } else {
         if (dag.has(constraint.top)) {
-          dag.get(constraint.top).push({ id: constraint.bottom, gap: constraint.gap, direction: "vertical" });
+          dag.get(constraint.top).push({
+            id: constraint.bottom,
+            gap: constraint.gap,
+            direction: "vertical"
+          });
         } else {
-          dag.set(constraint.top, [{ id: constraint.bottom, gap: constraint.gap, direction: "vertical" }]);
+          dag.set(constraint.top, [{
+            id: constraint.bottom,
+            gap: constraint.gap,
+            direction: "vertical"
+          }]);
         }
         if (!dag.has(constraint.bottom)) {
           dag.set(constraint.bottom, []);
         }
       }
     });
-
     dagUndirected = dagToUndirected(dag);
     components = findComponents(dagUndirected);
   }
-
   if (CoSEConstants.TRANSFORM_ON_CONSTRAINT_HANDLING) {
     // first check fixed node constraint
     if (constraints.fixedNodeConstraint && constraints.fixedNodeConstraint.length > 1) {
@@ -3431,65 +3100,57 @@ ConstraintHandler.handleConstraints = function (layout) {
       });
       standardTransformation = true;
     } else if (constraints.alignmentConstraint) {
-      (function () {
-        // then check alignment constraint
-        var count = 0;
-        if (constraints.alignmentConstraint.vertical) {
-          var verticalAlign = constraints.alignmentConstraint.vertical;
-
-          var _loop2 = function _loop2(_i4) {
-            var alignmentSet = new Set();
-            verticalAlign[_i4].forEach(function (nodeId) {
-              alignmentSet.add(nodeId);
-            });
-            var intersection = new Set([].concat(_toConsumableArray(alignmentSet)).filter(function (x) {
-              return fixedNodes.has(x);
-            }));
-            var xPos = void 0;
-            if (intersection.size > 0) xPos = xCoords[nodeIndexes.get(intersection.values().next().value)];else xPos = calculateAvgPosition(alignmentSet).x;
-
-            verticalAlign[_i4].forEach(function (nodeId) {
-              targetMatrix[count] = [xPos, yCoords[nodeIndexes.get(nodeId)]];
-              sourceMatrix[count] = [xCoords[nodeIndexes.get(nodeId)], yCoords[nodeIndexes.get(nodeId)]];
-              count++;
-            });
-          };
-
-          for (var _i4 = 0; _i4 < verticalAlign.length; _i4++) {
-            _loop2(_i4);
-          }
-          standardTransformation = true;
+      // then check alignment constraint
+      var count = 0;
+      if (constraints.alignmentConstraint.vertical) {
+        var verticalAlign = constraints.alignmentConstraint.vertical;
+        var _loop2 = function _loop2() {
+          var alignmentSet = new Set();
+          verticalAlign[_i4].forEach(function (nodeId) {
+            alignmentSet.add(nodeId);
+          });
+          var intersection = new Set(_toConsumableArray(alignmentSet).filter(function (x) {
+            return fixedNodes.has(x);
+          }));
+          var xPos;
+          if (intersection.size > 0) xPos = xCoords[nodeIndexes.get(intersection.values().next().value)];else xPos = calculateAvgPosition(alignmentSet).x;
+          verticalAlign[_i4].forEach(function (nodeId) {
+            targetMatrix[count] = [xPos, yCoords[nodeIndexes.get(nodeId)]];
+            sourceMatrix[count] = [xCoords[nodeIndexes.get(nodeId)], yCoords[nodeIndexes.get(nodeId)]];
+            count++;
+          });
+        };
+        for (var _i4 = 0; _i4 < verticalAlign.length; _i4++) {
+          _loop2();
         }
-        if (constraints.alignmentConstraint.horizontal) {
-          var horizontalAlign = constraints.alignmentConstraint.horizontal;
-
-          var _loop3 = function _loop3(_i5) {
-            var alignmentSet = new Set();
-            horizontalAlign[_i5].forEach(function (nodeId) {
-              alignmentSet.add(nodeId);
-            });
-            var intersection = new Set([].concat(_toConsumableArray(alignmentSet)).filter(function (x) {
-              return fixedNodes.has(x);
-            }));
-            var yPos = void 0;
-            if (intersection.size > 0) yPos = xCoords[nodeIndexes.get(intersection.values().next().value)];else yPos = calculateAvgPosition(alignmentSet).y;
-
-            horizontalAlign[_i5].forEach(function (nodeId) {
-              targetMatrix[count] = [xCoords[nodeIndexes.get(nodeId)], yPos];
-              sourceMatrix[count] = [xCoords[nodeIndexes.get(nodeId)], yCoords[nodeIndexes.get(nodeId)]];
-              count++;
-            });
-          };
-
-          for (var _i5 = 0; _i5 < horizontalAlign.length; _i5++) {
-            _loop3(_i5);
-          }
-          standardTransformation = true;
+        standardTransformation = true;
+      }
+      if (constraints.alignmentConstraint.horizontal) {
+        var horizontalAlign = constraints.alignmentConstraint.horizontal;
+        var _loop3 = function _loop3() {
+          var alignmentSet = new Set();
+          horizontalAlign[_i5].forEach(function (nodeId) {
+            alignmentSet.add(nodeId);
+          });
+          var intersection = new Set(_toConsumableArray(alignmentSet).filter(function (x) {
+            return fixedNodes.has(x);
+          }));
+          var yPos;
+          if (intersection.size > 0) yPos = xCoords[nodeIndexes.get(intersection.values().next().value)];else yPos = calculateAvgPosition(alignmentSet).y;
+          horizontalAlign[_i5].forEach(function (nodeId) {
+            targetMatrix[count] = [xCoords[nodeIndexes.get(nodeId)], yPos];
+            sourceMatrix[count] = [xCoords[nodeIndexes.get(nodeId)], yCoords[nodeIndexes.get(nodeId)]];
+            count++;
+          });
+        };
+        for (var _i5 = 0; _i5 < horizontalAlign.length; _i5++) {
+          _loop3();
         }
-        if (constraints.relativePlacementConstraint) {
-          reflectionType = true;
-        }
-      })();
+        standardTransformation = true;
+      }
+      if (constraints.relativePlacementConstraint) {
+        reflectionType = true;
+      }
     } else if (constraints.relativePlacementConstraint) {
       // finally check relative placement constraint
       // find largest component in dag
@@ -3512,7 +3173,6 @@ ConstraintHandler.handleConstraints = function (layout) {
         var subGraphOnHorizontal = new Map();
         var subGraphOnVertical = new Map();
         var constraintsInlargestComponent = [];
-
         components[largestComponentIndex].forEach(function (nodeId) {
           dag.get(nodeId).forEach(function (adjacent) {
             if (adjacent.direction == "horizontal") {
@@ -3524,7 +3184,10 @@ ConstraintHandler.handleConstraints = function (layout) {
               if (!subGraphOnHorizontal.has(adjacent.id)) {
                 subGraphOnHorizontal.set(adjacent.id, []);
               }
-              constraintsInlargestComponent.push({ left: nodeId, right: adjacent.id });
+              constraintsInlargestComponent.push({
+                left: nodeId,
+                right: adjacent.id
+              });
             } else {
               if (subGraphOnVertical.has(nodeId)) {
                 subGraphOnVertical.get(nodeId).push(adjacent);
@@ -3534,11 +3197,13 @@ ConstraintHandler.handleConstraints = function (layout) {
               if (!subGraphOnVertical.has(adjacent.id)) {
                 subGraphOnVertical.set(adjacent.id, []);
               }
-              constraintsInlargestComponent.push({ top: nodeId, bottom: adjacent.id });
+              constraintsInlargestComponent.push({
+                top: nodeId,
+                bottom: adjacent.id
+              });
             }
           });
         });
-
         applyReflectionForRelativePlacement(constraintsInlargestComponent);
         reflectionType = false;
 
@@ -3561,7 +3226,6 @@ ConstraintHandler.handleConstraints = function (layout) {
             targetMatrix[i][1] = yCoords[nodeIndexes.get(nodeId)];
           }
         });
-
         standardTransformation = true;
       }
     }
@@ -3569,7 +3233,7 @@ ConstraintHandler.handleConstraints = function (layout) {
     // if transformation is required, then calculate and apply transformation matrix
     if (standardTransformation) {
       /* calculate transformation matrix */
-      var transformationMatrix = void 0;
+      var transformationMatrix;
       var targetMatrixTranspose = Matrix.transpose(targetMatrix); // A'
       var sourceMatrixTranspose = Matrix.transpose(sourceMatrix); // B'
 
@@ -3599,16 +3263,21 @@ ConstraintHandler.handleConstraints = function (layout) {
       }
     }
   }
-
   if (CoSEConstants.ENFORCE_CONSTRAINTS) {
     /****  enforce constraints on the transformed draft layout ****/
 
     /* first enforce fixed node constraint */
 
     if (constraints.fixedNodeConstraint && constraints.fixedNodeConstraint.length > 0) {
-      var translationAmount = { x: 0, y: 0 };
+      var translationAmount = {
+        x: 0,
+        y: 0
+      };
       constraints.fixedNodeConstraint.forEach(function (nodeData, i) {
-        var posInTheory = { x: xCoords[nodeIndexes.get(nodeData.nodeId)], y: yCoords[nodeIndexes.get(nodeData.nodeId)] };
+        var posInTheory = {
+          x: xCoords[nodeIndexes.get(nodeData.nodeId)],
+          y: yCoords[nodeIndexes.get(nodeData.nodeId)]
+        };
         var posDesired = nodeData.position;
         var posDiff = calculatePositionDiff(posDesired, posInTheory);
         translationAmount.x += posDiff.x;
@@ -3616,15 +3285,12 @@ ConstraintHandler.handleConstraints = function (layout) {
       });
       translationAmount.x /= constraints.fixedNodeConstraint.length;
       translationAmount.y /= constraints.fixedNodeConstraint.length;
-
       xCoords.forEach(function (value, i) {
         xCoords[i] += translationAmount.x;
       });
-
       yCoords.forEach(function (value, i) {
         yCoords[i] += translationAmount.y;
       });
-
       constraints.fixedNodeConstraint.forEach(function (nodeData) {
         xCoords[nodeIndexes.get(nodeData.nodeId)] = nodeData.position.x;
         yCoords[nodeIndexes.get(nodeData.nodeId)] = nodeData.position.y;
@@ -3636,48 +3302,42 @@ ConstraintHandler.handleConstraints = function (layout) {
     if (constraints.alignmentConstraint) {
       if (constraints.alignmentConstraint.vertical) {
         var xAlign = constraints.alignmentConstraint.vertical;
-
-        var _loop4 = function _loop4(_i9) {
+        var _loop4 = function _loop4() {
           var alignmentSet = new Set();
           xAlign[_i9].forEach(function (nodeId) {
             alignmentSet.add(nodeId);
           });
-          var intersection = new Set([].concat(_toConsumableArray(alignmentSet)).filter(function (x) {
+          var intersection = new Set(_toConsumableArray(alignmentSet).filter(function (x) {
             return fixedNodes.has(x);
           }));
-          var xPos = void 0;
+          var xPos;
           if (intersection.size > 0) xPos = xCoords[nodeIndexes.get(intersection.values().next().value)];else xPos = calculateAvgPosition(alignmentSet).x;
-
           alignmentSet.forEach(function (nodeId) {
             if (!fixedNodes.has(nodeId)) xCoords[nodeIndexes.get(nodeId)] = xPos;
           });
         };
-
         for (var _i9 = 0; _i9 < xAlign.length; _i9++) {
-          _loop4(_i9);
+          _loop4();
         }
       }
       if (constraints.alignmentConstraint.horizontal) {
         var yAlign = constraints.alignmentConstraint.horizontal;
-
-        var _loop5 = function _loop5(_i10) {
+        var _loop5 = function _loop5() {
           var alignmentSet = new Set();
-          yAlign[_i10].forEach(function (nodeId) {
+          yAlign[_i0].forEach(function (nodeId) {
             alignmentSet.add(nodeId);
           });
-          var intersection = new Set([].concat(_toConsumableArray(alignmentSet)).filter(function (x) {
+          var intersection = new Set(_toConsumableArray(alignmentSet).filter(function (x) {
             return fixedNodes.has(x);
           }));
-          var yPos = void 0;
+          var yPos;
           if (intersection.size > 0) yPos = yCoords[nodeIndexes.get(intersection.values().next().value)];else yPos = calculateAvgPosition(alignmentSet).y;
-
           alignmentSet.forEach(function (nodeId) {
             if (!fixedNodes.has(nodeId)) yCoords[nodeIndexes.get(nodeId)] = yPos;
           });
         };
-
-        for (var _i10 = 0; _i10 < yAlign.length; _i10++) {
-          _loop5(_i10);
+        for (var _i0 = 0; _i0 < yAlign.length; _i0++) {
+          _loop5();
         }
       }
     }
@@ -3685,75 +3345,76 @@ ConstraintHandler.handleConstraints = function (layout) {
     /* finally enforce relative placement constraint */
 
     if (constraints.relativePlacementConstraint) {
-      (function () {
-        var nodeToDummyForVerticalAlignment = new Map();
-        var nodeToDummyForHorizontalAlignment = new Map();
-        var dummyToNodeForVerticalAlignment = new Map();
-        var dummyToNodeForHorizontalAlignment = new Map();
-        var dummyPositionsForVerticalAlignment = new Map();
-        var dummyPositionsForHorizontalAlignment = new Map();
-        var fixedNodesOnHorizontal = new Set();
-        var fixedNodesOnVertical = new Set();
+      var nodeToDummyForVerticalAlignment = new Map();
+      var nodeToDummyForHorizontalAlignment = new Map();
+      var dummyToNodeForVerticalAlignment = new Map();
+      var dummyToNodeForHorizontalAlignment = new Map();
+      var dummyPositionsForVerticalAlignment = new Map();
+      var dummyPositionsForHorizontalAlignment = new Map();
+      var fixedNodesOnHorizontal = new Set();
+      var fixedNodesOnVertical = new Set();
 
-        // fill maps and sets      
-        fixedNodes.forEach(function (nodeId) {
-          fixedNodesOnHorizontal.add(nodeId);
-          fixedNodesOnVertical.add(nodeId);
-        });
-
-        if (constraints.alignmentConstraint) {
-          if (constraints.alignmentConstraint.vertical) {
-            var verticalAlignment = constraints.alignmentConstraint.vertical;
-
-            var _loop6 = function _loop6(_i11) {
-              dummyToNodeForVerticalAlignment.set("dummy" + _i11, []);
-              verticalAlignment[_i11].forEach(function (nodeId) {
-                nodeToDummyForVerticalAlignment.set(nodeId, "dummy" + _i11);
-                dummyToNodeForVerticalAlignment.get("dummy" + _i11).push(nodeId);
-                if (fixedNodes.has(nodeId)) {
-                  fixedNodesOnHorizontal.add("dummy" + _i11);
-                }
-              });
-              dummyPositionsForVerticalAlignment.set("dummy" + _i11, xCoords[nodeIndexes.get(verticalAlignment[_i11][0])]);
-            };
-
-            for (var _i11 = 0; _i11 < verticalAlignment.length; _i11++) {
-              _loop6(_i11);
-            }
-          }
-          if (constraints.alignmentConstraint.horizontal) {
-            var horizontalAlignment = constraints.alignmentConstraint.horizontal;
-
-            var _loop7 = function _loop7(_i12) {
-              dummyToNodeForHorizontalAlignment.set("dummy" + _i12, []);
-              horizontalAlignment[_i12].forEach(function (nodeId) {
-                nodeToDummyForHorizontalAlignment.set(nodeId, "dummy" + _i12);
-                dummyToNodeForHorizontalAlignment.get("dummy" + _i12).push(nodeId);
-                if (fixedNodes.has(nodeId)) {
-                  fixedNodesOnVertical.add("dummy" + _i12);
-                }
-              });
-              dummyPositionsForHorizontalAlignment.set("dummy" + _i12, yCoords[nodeIndexes.get(horizontalAlignment[_i12][0])]);
-            };
-
-            for (var _i12 = 0; _i12 < horizontalAlignment.length; _i12++) {
-              _loop7(_i12);
-            }
+      // fill maps and sets      
+      fixedNodes.forEach(function (nodeId) {
+        fixedNodesOnHorizontal.add(nodeId);
+        fixedNodesOnVertical.add(nodeId);
+      });
+      if (constraints.alignmentConstraint) {
+        if (constraints.alignmentConstraint.vertical) {
+          var verticalAlignment = constraints.alignmentConstraint.vertical;
+          var _loop6 = function _loop6(_i1) {
+            dummyToNodeForVerticalAlignment.set("dummy" + _i1, []);
+            verticalAlignment[_i1].forEach(function (nodeId) {
+              nodeToDummyForVerticalAlignment.set(nodeId, "dummy" + _i1);
+              dummyToNodeForVerticalAlignment.get("dummy" + _i1).push(nodeId);
+              if (fixedNodes.has(nodeId)) {
+                fixedNodesOnHorizontal.add("dummy" + _i1);
+              }
+            });
+            dummyPositionsForVerticalAlignment.set("dummy" + _i1, xCoords[nodeIndexes.get(verticalAlignment[_i1][0])]);
+          };
+          for (var _i1 = 0; _i1 < verticalAlignment.length; _i1++) {
+            _loop6(_i1);
           }
         }
+        if (constraints.alignmentConstraint.horizontal) {
+          var horizontalAlignment = constraints.alignmentConstraint.horizontal;
+          var _loop7 = function _loop7(_i10) {
+            dummyToNodeForHorizontalAlignment.set("dummy" + _i10, []);
+            horizontalAlignment[_i10].forEach(function (nodeId) {
+              nodeToDummyForHorizontalAlignment.set(nodeId, "dummy" + _i10);
+              dummyToNodeForHorizontalAlignment.get("dummy" + _i10).push(nodeId);
+              if (fixedNodes.has(nodeId)) {
+                fixedNodesOnVertical.add("dummy" + _i10);
+              }
+            });
+            dummyPositionsForHorizontalAlignment.set("dummy" + _i10, yCoords[nodeIndexes.get(horizontalAlignment[_i10][0])]);
+          };
+          for (var _i10 = 0; _i10 < horizontalAlignment.length; _i10++) {
+            _loop7(_i10);
+          }
+        }
+      }
 
-        // construct horizontal and vertical dags (subgraphs) from overall dag
-        var dagOnHorizontal = new Map();
-        var dagOnVertical = new Map();
-
-        var _loop8 = function _loop8(nodeId) {
+      // construct horizontal and vertical dags (subgraphs) from overall dag
+      var dagOnHorizontal = new Map();
+      var dagOnVertical = new Map();
+      var _iterator5 = _createForOfIteratorHelper(dag.keys()),
+        _step5;
+      try {
+        var _loop8 = function _loop8() {
+          var nodeId = _step5.value;
           dag.get(nodeId).forEach(function (adjacent) {
-            var sourceId = void 0;
-            var targetNode = void 0;
+            var sourceId;
+            var targetNode;
             if (adjacent["direction"] == "horizontal") {
               sourceId = nodeToDummyForVerticalAlignment.get(nodeId) ? nodeToDummyForVerticalAlignment.get(nodeId) : nodeId;
               if (nodeToDummyForVerticalAlignment.get(adjacent.id)) {
-                targetNode = { id: nodeToDummyForVerticalAlignment.get(adjacent.id), gap: adjacent.gap, direction: adjacent.direction };
+                targetNode = {
+                  id: nodeToDummyForVerticalAlignment.get(adjacent.id),
+                  gap: adjacent.gap,
+                  direction: adjacent.direction
+                };
               } else {
                 targetNode = adjacent;
               }
@@ -3768,7 +3429,11 @@ ConstraintHandler.handleConstraints = function (layout) {
             } else {
               sourceId = nodeToDummyForHorizontalAlignment.get(nodeId) ? nodeToDummyForHorizontalAlignment.get(nodeId) : nodeId;
               if (nodeToDummyForHorizontalAlignment.get(adjacent.id)) {
-                targetNode = { id: nodeToDummyForHorizontalAlignment.get(adjacent.id), gap: adjacent.gap, direction: adjacent.direction };
+                targetNode = {
+                  id: nodeToDummyForHorizontalAlignment.get(adjacent.id),
+                  gap: adjacent.gap,
+                  direction: adjacent.direction
+                };
               } else {
                 targetNode = adjacent;
               }
@@ -3783,149 +3448,99 @@ ConstraintHandler.handleConstraints = function (layout) {
             }
           });
         };
-
-        var _iteratorNormalCompletion5 = true;
-        var _didIteratorError5 = false;
-        var _iteratorError5 = undefined;
-
-        try {
-          for (var _iterator5 = dag.keys()[Symbol.iterator](), _step5; !(_iteratorNormalCompletion5 = (_step5 = _iterator5.next()).done); _iteratorNormalCompletion5 = true) {
-            var nodeId = _step5.value;
-
-            _loop8(nodeId);
-          }
-
-          // find source nodes of each component in horizontal and vertical dags
-        } catch (err) {
-          _didIteratorError5 = true;
-          _iteratorError5 = err;
-        } finally {
-          try {
-            if (!_iteratorNormalCompletion5 && _iterator5.return) {
-              _iterator5.return();
-            }
-          } finally {
-            if (_didIteratorError5) {
-              throw _iteratorError5;
-            }
-          }
+        for (_iterator5.s(); !(_step5 = _iterator5.n()).done;) {
+          _loop8();
         }
 
-        var undirectedOnHorizontal = dagToUndirected(dagOnHorizontal);
-        var undirectedOnVertical = dagToUndirected(dagOnVertical);
-        var componentsOnHorizontal = findComponents(undirectedOnHorizontal);
-        var componentsOnVertical = findComponents(undirectedOnVertical);
-        var reversedDagOnHorizontal = dagToReversed(dagOnHorizontal);
-        var reversedDagOnVertical = dagToReversed(dagOnVertical);
-        var componentSourcesOnHorizontal = [];
-        var componentSourcesOnVertical = [];
-
-        componentsOnHorizontal.forEach(function (component, index) {
-          componentSourcesOnHorizontal[index] = [];
-          component.forEach(function (nodeId) {
-            if (reversedDagOnHorizontal.get(nodeId).length == 0) {
-              componentSourcesOnHorizontal[index].push(nodeId);
-            }
-          });
+        // find source nodes of each component in horizontal and vertical dags
+      } catch (err) {
+        _iterator5.e(err);
+      } finally {
+        _iterator5.f();
+      }
+      var undirectedOnHorizontal = dagToUndirected(dagOnHorizontal);
+      var undirectedOnVertical = dagToUndirected(dagOnVertical);
+      var componentsOnHorizontal = findComponents(undirectedOnHorizontal);
+      var componentsOnVertical = findComponents(undirectedOnVertical);
+      var reversedDagOnHorizontal = dagToReversed(dagOnHorizontal);
+      var reversedDagOnVertical = dagToReversed(dagOnVertical);
+      var componentSourcesOnHorizontal = [];
+      var componentSourcesOnVertical = [];
+      componentsOnHorizontal.forEach(function (component, index) {
+        componentSourcesOnHorizontal[index] = [];
+        component.forEach(function (nodeId) {
+          if (reversedDagOnHorizontal.get(nodeId).length == 0) {
+            componentSourcesOnHorizontal[index].push(nodeId);
+          }
         });
-
-        componentsOnVertical.forEach(function (component, index) {
-          componentSourcesOnVertical[index] = [];
-          component.forEach(function (nodeId) {
-            if (reversedDagOnVertical.get(nodeId).length == 0) {
-              componentSourcesOnVertical[index].push(nodeId);
-            }
-          });
+      });
+      componentsOnVertical.forEach(function (component, index) {
+        componentSourcesOnVertical[index] = [];
+        component.forEach(function (nodeId) {
+          if (reversedDagOnVertical.get(nodeId).length == 0) {
+            componentSourcesOnVertical[index].push(nodeId);
+          }
         });
+      });
 
-        // calculate appropriate positioning for subgraphs
-        var positionMapHorizontal = findAppropriatePositionForRelativePlacement(dagOnHorizontal, "horizontal", fixedNodesOnHorizontal, dummyPositionsForVerticalAlignment, componentSourcesOnHorizontal);
-        var positionMapVertical = findAppropriatePositionForRelativePlacement(dagOnVertical, "vertical", fixedNodesOnVertical, dummyPositionsForHorizontalAlignment, componentSourcesOnVertical);
+      // calculate appropriate positioning for subgraphs
+      var _positionMapHorizontal = findAppropriatePositionForRelativePlacement(dagOnHorizontal, "horizontal", fixedNodesOnHorizontal, dummyPositionsForVerticalAlignment, componentSourcesOnHorizontal);
+      var _positionMapVertical = findAppropriatePositionForRelativePlacement(dagOnVertical, "vertical", fixedNodesOnVertical, dummyPositionsForHorizontalAlignment, componentSourcesOnVertical);
 
-        // update positions of the nodes based on relative placement constraints
-
-        var _loop9 = function _loop9(key) {
+      // update positions of the nodes based on relative placement constraints
+      var _iterator6 = _createForOfIteratorHelper(_positionMapHorizontal.keys()),
+        _step6;
+      try {
+        var _loop9 = function _loop9() {
+          var key = _step6.value;
           if (dummyToNodeForVerticalAlignment.get(key)) {
             dummyToNodeForVerticalAlignment.get(key).forEach(function (nodeId) {
-              xCoords[nodeIndexes.get(nodeId)] = positionMapHorizontal.get(key);
+              xCoords[nodeIndexes.get(nodeId)] = _positionMapHorizontal.get(key);
             });
           } else {
-            xCoords[nodeIndexes.get(key)] = positionMapHorizontal.get(key);
+            xCoords[nodeIndexes.get(key)] = _positionMapHorizontal.get(key);
           }
         };
-
-        var _iteratorNormalCompletion6 = true;
-        var _didIteratorError6 = false;
-        var _iteratorError6 = undefined;
-
-        try {
-          for (var _iterator6 = positionMapHorizontal.keys()[Symbol.iterator](), _step6; !(_iteratorNormalCompletion6 = (_step6 = _iterator6.next()).done); _iteratorNormalCompletion6 = true) {
-            var key = _step6.value;
-
-            _loop9(key);
-          }
-        } catch (err) {
-          _didIteratorError6 = true;
-          _iteratorError6 = err;
-        } finally {
-          try {
-            if (!_iteratorNormalCompletion6 && _iterator6.return) {
-              _iterator6.return();
-            }
-          } finally {
-            if (_didIteratorError6) {
-              throw _iteratorError6;
-            }
-          }
+        for (_iterator6.s(); !(_step6 = _iterator6.n()).done;) {
+          _loop9();
         }
-
-        var _loop10 = function _loop10(key) {
+      } catch (err) {
+        _iterator6.e(err);
+      } finally {
+        _iterator6.f();
+      }
+      var _iterator7 = _createForOfIteratorHelper(_positionMapVertical.keys()),
+        _step7;
+      try {
+        var _loop0 = function _loop0() {
+          var key = _step7.value;
           if (dummyToNodeForHorizontalAlignment.get(key)) {
             dummyToNodeForHorizontalAlignment.get(key).forEach(function (nodeId) {
-              yCoords[nodeIndexes.get(nodeId)] = positionMapVertical.get(key);
+              yCoords[nodeIndexes.get(nodeId)] = _positionMapVertical.get(key);
             });
           } else {
-            yCoords[nodeIndexes.get(key)] = positionMapVertical.get(key);
+            yCoords[nodeIndexes.get(key)] = _positionMapVertical.get(key);
           }
         };
-
-        var _iteratorNormalCompletion7 = true;
-        var _didIteratorError7 = false;
-        var _iteratorError7 = undefined;
-
-        try {
-          for (var _iterator7 = positionMapVertical.keys()[Symbol.iterator](), _step7; !(_iteratorNormalCompletion7 = (_step7 = _iterator7.next()).done); _iteratorNormalCompletion7 = true) {
-            var key = _step7.value;
-
-            _loop10(key);
-          }
-        } catch (err) {
-          _didIteratorError7 = true;
-          _iteratorError7 = err;
-        } finally {
-          try {
-            if (!_iteratorNormalCompletion7 && _iterator7.return) {
-              _iterator7.return();
-            }
-          } finally {
-            if (_didIteratorError7) {
-              throw _iteratorError7;
-            }
-          }
+        for (_iterator7.s(); !(_step7 = _iterator7.n()).done;) {
+          _loop0();
         }
-      })();
+      } catch (err) {
+        _iterator7.e(err);
+      } finally {
+        _iterator7.f();
+      }
     }
   }
 
   // assign new coordinates to nodes after constraint handling
-  for (var _i13 = 0; _i13 < allNodes.length; _i13++) {
-    var _node = allNodes[_i13];
+  for (var _i11 = 0; _i11 < allNodes.length; _i11++) {
+    var _node = allNodes[_i11];
     if (_node.getChild() == null) {
       _node.setCenter(xCoords[nodeIndexes.get(_node.id)], yCoords[nodeIndexes.get(_node.id)]);
     }
   }
 };
-
 module.exports = ConstraintHandler;
 
 /***/ }),

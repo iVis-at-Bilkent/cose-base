@@ -3,10 +3,11 @@
   "version": "2.2.0",
   "description": "Core module for compound spring embedder based layout styles",
   "main": "cose-base.js",
+  "module": "cose-base.mjs",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "cross-env NODE_ENV=production webpack",
-    "build:min": "cross-env NODE_ENV=production MIN=true webpack"
+    "build": "cross-env NODE_ENV=production webpack && rollup -c",
+    "build:min": "cross-env NODE_ENV=production MIN=true webpack && rollup -c"
   },
   "repository": {
     "type": "git",
@@ -19,15 +20,19 @@
   },
   "homepage": "https://github.com/iVis-at-Bilkent/cose-base#readme",
   "devDependencies": {
-    "babel-core": "^6.24.1",
-    "babel-loader": "^7.0.0",
-    "babel-preset-env": "^1.5.1",
+    "@babel/core": "^7.29.17",
+    "@babel/plugin-transform-strict-mode": "^7.29.17",
+    "@babel/preset-env": "^7.29.17",
+    "@rollup/plugin-babel": "^6.1.0",
+    "@rollup/plugin-commonjs": "^29.1.0",
+    "babel-loader": "^9.2.1",
     "camelcase": "^4.1.0",
     "cross-env": "^5.1.6",
     "eslint": "^3.19.0",
     "gh-pages": "^1.1.0",
     "npm-run-all": "^4.1.2",
     "rimraf": "^2.6.2",
+    "rollup": "^4.70.0",
     "update": "^0.7.4",
     "updater-license": "^1.0.0",
     "webpack": "^5.36.1",
